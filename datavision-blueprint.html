@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVision — Blueprint do produto · v1</title>
+<style>
+:root{
+  --ink:#1B1D33;--ink-2:#262A4D;--paper:#F6F6FA;--panel:#FFF;
+  --steel:#8A8FA6;--line:#E8E9F1;
+  --violet:#6D28D9;--violet-dark:#5B21B6;--violet-soft:#F1EBFC;
+  --cyan:#0E7490;--cyan-soft:#E3F3F7;
+  --amber:#B45309;--amber-2:#D97706;--amber-soft:#FBF0DF;
+  --green:#15803D;--green-soft:#E6F4EC;
+  --red:#DC2626;--red-soft:#FCEAEA;
+  --grad:linear-gradient(120deg,#312E81,#6D28D9,#0891B2);
+  --mono:ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,'Helvetica Neue',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--paper)}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;font-size:15px}
+a{color:var(--violet);text-decoration:none;border-bottom:1px dashed #C8B8EC}
+a:hover{border-bottom-style:solid}
+code{font-family:var(--mono);font-size:.92em;background:var(--violet-soft);border-radius:4px;padding:1px 5px}
+/* ===== barra mestre ===== */
+.master{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.master::before{content:'';display:block;height:4px;background:var(--grad)}
+.master-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.master .brand{font-weight:800;font-size:15px;color:var(--violet-dark);letter-spacing:-.3px;margin-right:6px}
+.master .brand em{color:var(--steel);font-style:normal;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:all .12s}
+.tab:hover{background:var(--violet-soft);border-color:var(--violet-soft);color:var(--violet-dark)}
+.tab.on{background:var(--violet-dark);border-color:var(--violet-dark);color:#fff}
+.tab:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.tabpane{display:none}
+.tabpane.on{display:block}
+@media print{.master{position:static}.tabpane{display:block}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== esqueleto comum dos documentos ===== */
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.tabpane header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:38px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin-bottom:12px}
+.tabpane h1{font-weight:800;font-size:clamp(23px,4.5vw,36px);line-height:1.12;letter-spacing:-.5px;text-wrap:balance}
+.lede{color:var(--steel);max-width:660px;margin-top:10px;font-size:14.5px}
+.lede strong{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.meta span{font-family:var(--mono);font-size:11px;background:var(--paper);border:1px solid var(--line);color:var(--steel);border-radius:999px;padding:4px 12px}
+.meta span b{color:var(--ink);font-weight:600}
+.tabpane section{padding:34px 0 4px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin-bottom:6px}
+.tabpane h2{font-weight:700;font-size:20px;margin-bottom:6px}
+.sub{color:var(--steel);font-size:14px;margin-bottom:18px;max-width:680px}
+p+p{margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.card h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+ul.clean{list-style:none}
+ul.clean li{padding:5px 0 5px 20px;position:relative;font-size:14px}
+ul.clean li::before{content:'▸';position:absolute;left:0;color:var(--cyan);font-family:var(--mono)}
+ul.clean li.x::before{content:'✕';color:var(--red);font-size:11px;top:8px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi .cell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+.kpi .v{font-weight:800;font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:11.5px;color:var(--steel)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tabpane footer{padding:30px 0 44px;color:var(--steel);font-size:12px}
+.tabpane footer .wrap{border-top:1px solid var(--line);padding-top:14px}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;display:inline-block}
+.b-conf{background:var(--green-soft);color:var(--green)}
+.b-rej{background:var(--red-soft);color:var(--red)}
+.b-inc{background:var(--amber-soft);color:var(--amber)}
+.b-mod{background:var(--violet-soft);color:var(--violet-dark)}
+.b-cyan{background:var(--cyan-soft);color:var(--cyan)}
+/* ===== stories (visão) ===== */
+details.us{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.us summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.us summary::-webkit-details-marker{display:none}
+.us-id{font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;background:var(--violet-dark);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.f0 .us-id{background:var(--ink-2)}
+.f2 .us-id{background:var(--cyan)}
+.f3 .us-id{background:var(--amber-2)}
+.us-title{font-weight:700;font-size:14.5px;flex:1;min-width:200px}
+.us-est{font-family:var(--mono);font-size:11.5px;color:var(--steel);white-space:nowrap}
+.us-body{border-top:1px solid var(--line);padding:14px 16px;font-size:13.5px}
+.us-body .story{background:var(--violet-soft);border-radius:8px;padding:10px 12px;font-style:italic;margin-bottom:12px}
+.f0 .us-body .story{background:var(--paper)}
+.f2 .us-body .story{background:var(--cyan-soft)}
+.f3 .us-body .story{background:var(--amber-soft)}
+.us-body h5{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin:12px 0 6px}
+.us-body h5:first-of-type{margin-top:0}
+.ac{list-style:none}
+.ac li{padding:4px 0 4px 22px;position:relative}
+.ac li::before{content:'☐';position:absolute;left:0;color:var(--green);font-size:14px}
+.dep{font-family:var(--mono);font-size:11.5px;color:var(--steel);margin-top:10px}
+.fase-head{display:flex;align-items:baseline;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
+.fase-head h3{font-weight:800;font-size:17px}
+.fase-head .tag{font-family:var(--mono);font-size:11px;color:var(--steel)}
+.dod{background:var(--ink-2);color:#E6E7F2;border-radius:16px;padding:18px}
+.dod h3{color:#fff;font-size:15px;margin-bottom:10px}
+.dod li{color:#C3C6DE}
+.dod li::before{color:#8FD5E8}
+/* ===== integração yuv ===== */
+.jsonx{font-family:var(--mono);font-size:11.5px;background:#191B2E;color:#C7CBE8;border-radius:10px;padding:12px 14px;line-height:1.6;overflow-x:auto;white-space:pre}
+.jsonx b{color:#9EE0F0;font-weight:600}
+.dirgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.dirgrid{grid-template-columns:1fr}}
+.dark-card{background:var(--ink-2);color:#E6E7F2;border-radius:16px;padding:18px}
+.dark-card h3{color:#fff;font-size:15px;margin-bottom:10px}
+.dark-card li{color:#C3C6DE}
+.dark-card li::before{color:#F0C27A}
+/* ===== arquitetura ===== */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.legend span{font-family:var(--mono);font-size:11px;display:inline-flex;align-items:center;gap:6px;color:var(--steel)}
+.dot-sq{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dF0{background:var(--ink-2)}
+.dF1{background:var(--violet)}
+.dF2{background:var(--cyan)}
+.dF3{background:var(--amber-2)}
+.dFu{background:transparent;border:2px dashed var(--steel)}
+.org{padding:30px 0 6px}
+.layer-tag{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
+.layer-tag .n{font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;background:var(--ink-2);border-radius:999px;padding:3px 10px}
+.layer-tag h2{font-weight:700;font-size:15px;margin:0}
+.layer-tag .d{font-size:12px;color:var(--steel)}
+.row{display:grid;gap:10px}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:640px){.r2,.r3{grid-template-columns:1fr}}
+.node{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:10px;padding:12px 14px}
+.node.f0{border-left-color:var(--ink-2)}
+.node.f2c{border-left-color:var(--cyan)}
+.node.f3a{border-left-color:var(--amber-2)}
+.node.fut{border:1px dashed var(--steel);border-left:4px dashed var(--steel);background:#EFF0F5}
+.node.ext{border-left-color:var(--ink)}
+.node .svc{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.node .svc.ext{color:var(--steel)}
+.node .t{font-weight:700;font-size:14px;margin:3px 0 2px}
+.node .t em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.05em}
+.node .d{font-size:12px;color:var(--steel)}
+.node .spec{font-family:var(--mono);font-size:10.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:2px 6px;display:inline-block;margin-top:7px}
+.conn{display:flex;justify-content:center;padding:6px 0}
+.conn .arrow{display:flex;flex-direction:column;align-items:center;gap:2px}
+.conn .lbl{font-family:var(--mono);font-size:10px;color:var(--steel);background:var(--paper);padding:0 6px}
+.split{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px 0}
+.split .c{display:flex;flex-direction:column;align-items:center}
+.split .lbl{font-family:var(--mono);font-size:10px;padding:0 4px;text-align:center}
+.lg{color:var(--green)}
+.lr{color:var(--red)}
+.la{color:var(--amber)}
+@media(max-width:640px){.split{grid-template-columns:1fr}.split .c{flex-direction:row;gap:8px;justify-content:flex-start;padding:2px 0}}
+.decision{background:var(--ink-2);border-radius:16px;padding:14px 16px;color:#E6E7F2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:640px){.decision{grid-template-columns:1fr}}
+.decision .b{border-radius:8px;padding:10px 12px}
+.decision .b .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.decision .b .v{font-weight:700;font-size:14px;margin-top:2px}
+.decision .b .d{font-size:11.5px;opacity:.85;margin-top:2px}
+.bc{background:#1D4230}.bc .k{color:#84CBA2}
+.br{background:#4A2320}.br .k{color:#E4A198}
+.bi{background:#46371C}.bi .k{color:#EBC98A}
+.obs{border:1px dashed var(--steel);border-radius:12px;padding:12px 14px;margin-top:16px;background:#EFF0F5}
+.obs .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.obs .items{display:flex;flex-wrap:wrap;gap:6px}
+.obs .items span{font-family:var(--mono);font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:3px 8px}
+td.oci{font-family:var(--mono);font-size:12px;color:var(--cyan);font-weight:600}
+/* ===== tasks ===== */
+.story{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.story-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--violet-soft)}
+.story.f0 .story-head{background:var(--paper)}
+.story.f2 .story-head{background:var(--cyan-soft)}
+.story.f3 .story-head{background:var(--amber-soft)}
+.story-head .t{font-weight:700;font-size:14px;flex:1;min-width:180px}
+.story-head .h{font-family:var(--mono);font-size:11.5px;color:var(--steel);white-space:nowrap}
+.story table{border:none;border-radius:0}
+td.id{font-family:var(--mono);font-size:11px;color:var(--steel);white-space:nowrap}
+td.h{font-family:var(--mono);font-size:11.5px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+td.dp{font-family:var(--mono);font-size:10.5px;color:var(--steel);white-space:nowrap}
+.chip{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.c-back{background:var(--violet-soft);color:var(--violet-dark)}
+.c-infra{background:#E7E5F4;color:#4C3E93}
+.c-ml{background:var(--amber-soft);color:var(--amber)}
+.c-front{background:var(--cyan-soft);color:var(--cyan)}
+.c-dados{background:#F6E7E3;color:#B4472F}
+.c-qa{background:#EFF0F5;color:var(--steel)}
+.n-b{background:var(--green-soft);color:var(--green)}
+.n-m{background:var(--amber-soft);color:var(--amber)}
+.n-a{background:var(--red-soft);color:var(--red)}
+.d-jr{background:#EFF0F5;color:var(--steel)}
+.d-pl{background:var(--cyan-soft);color:var(--cyan)}
+.d-sr{background:var(--ink-2);color:#fff}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:12px;padding:14px 16px;font-size:13px;margin-top:8px}
+/* ===== mockups ===== */
+.doc-mock .wrap{max-width:1080px}
+.sec-head{margin-bottom:14px}
+.sec-head .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+.sec-head h2{font-weight:700;font-size:19px;margin-top:4px}
+.sec-head p{color:var(--steel);font-size:13px;max-width:700px;margin-top:4px}
+.frame{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(49,46,129,.07)}
+.frame-bar{display:flex;align-items:center;gap:8px;background:#EBECF3;border-bottom:1px solid var(--line);padding:8px 12px}
+.frame-bar i{width:9px;height:9px;border-radius:50%;background:#C9CBDA;display:inline-block}
+.frame-bar .url{font-family:var(--mono);font-size:11px;color:var(--steel);background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 10px;margin-left:6px}
+.app{display:grid;grid-template-columns:186px 1fr;min-height:460px}
+.side{background:#fff;color:var(--steel);border-right:1px solid var(--line);padding:0 0 14px}
+.side::before{content:'';display:block;height:4px;background:var(--grad);border-radius:0 0 8px 8px;margin:0 12px 12px}
+.side .logo{font-weight:800;font-size:13px;color:var(--violet-dark);padding:0 16px 12px;letter-spacing:-.2px}
+.side .logo em{color:var(--steel);font-style:normal;font-weight:600}
+.side a{display:block;font-size:12.5px;padding:8px 14px;color:var(--steel);border:none;border-radius:8px;margin:0 8px;font-weight:500}
+.side a.on{background:var(--violet-soft);color:var(--violet-dark);font-weight:600}
+.main{padding:16px 18px;background:var(--paper);min-width:0}
+.main h3{font-weight:700;font-size:16px}
+.main .sub{font-size:12px;color:var(--steel);margin-bottom:12px}
+@media(max-width:720px){
+.app{grid-template-columns:1fr}
+.side{display:flex;overflow-x:auto;padding:8px;align-items:center}
+.side::before{display:none}
+.side .logo{padding:6px 12px}
+.side a{white-space:nowrap}
+}
+.mono{font-family:var(--mono)}
+.dot{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--violet-dark);color:#fff;font-family:var(--mono);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(109,40,217,.22);z-index:5}
+.notes{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.notes li{display:flex;gap:10px;padding:5px 0;font-size:12.5px;list-style:none}
+.notes b.n{flex:0 0 20px;height:20px;border-radius:50%;background:var(--violet-dark);color:#fff;font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center}
+.notes .task{font-family:var(--mono);font-size:10.5px;color:var(--steel)}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.rev{display:grid;grid-template-columns:190px 1fr 214px;gap:12px;position:relative}
+@media(max-width:860px){.rev{grid-template-columns:1fr}}
+.queue{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.queue .qh{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);padding:9px 12px;border-bottom:1px solid var(--line)}
+.qi{padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.qi:last-child{border-bottom:none}
+.qi .t{font-weight:600}
+.qi .m{font-family:var(--mono);font-size:10.5px;color:var(--steel)}
+.qi.sel{background:var(--violet-soft);border-left:3px solid var(--violet)}
+.player{position:relative}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#101126;border-radius:10px;padding:3px}
+.cell{aspect-ratio:16/10;border-radius:4px;position:relative;background:radial-gradient(120% 90% at 30% 20%,#31305A 0%,#1D1C38 55%,#121226 100%)}
+.cell::after{content:'';position:absolute;inset:0;border-radius:4px;background:linear-gradient(160deg,transparent 55%,rgba(14,116,144,.14) 100%)}
+.cell .ts{position:absolute;left:5px;bottom:4px;font-family:var(--mono);font-size:9px;color:#B9BDDC;z-index:2}
+.cell.hl{outline:2px solid var(--amber-2);outline-offset:-2px}
+.cell.hl .fl{position:absolute;right:5px;top:4px;font-family:var(--mono);font-size:9px;color:#F0C27A;z-index:2}
+.pbar{display:flex;align-items:center;gap:10px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:11px;color:var(--steel)}
+.pbar .tl{flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--line) 0 62%,var(--amber-2) 62% 78%,var(--line) 78% 100%)}
+.actions{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;text-align:center;font-weight:700;font-size:13.5px;border-radius:999px;padding:11px 8px;color:#fff}
+.btn small{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;opacity:.85;margin-top:2px}
+.btn.ok{background:var(--green)}
+.btn.no{background:var(--red)}
+.btn.skip{background:var(--steel)}
+.signals .sg{margin-bottom:10px}
+.signals .sg .k{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--steel)}
+.signals .sg .bar{height:7px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}
+.signals .sg .bar i{display:block;height:100%;border-radius:4px}
+.vlm{margin-top:10px}
+.vlm .jt{font-family:var(--mono);font-size:10.5px;background:#191B2E;color:#C7CBE8;border-radius:8px;padding:9px 10px;line-height:1.6;white-space:pre-wrap}
+.vlm .jt b{color:#9EE0F0;font-weight:600}
+.pol{position:relative}
+.pol table{font-size:12px;background:#fff;border-radius:12px}
+.tgl{width:30px;height:17px;border-radius:10px;background:var(--green);position:relative;display:inline-block}
+.tgl::after{content:'';position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tgl.off{background:#C9CBDA}
+.tgl.off::after{right:auto;left:2px}
+.budget{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.budget .k{font-family:var(--mono);font-size:10.5px;color:var(--steel)}
+.budget .bar{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.budget .bar i{display:block;height:100%;width:63%;background:linear-gradient(90deg,var(--green),var(--amber-2))}
+.budget .v{font-family:var(--mono);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.dash{position:relative}
+.kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:12px}
+.kc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kc .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.kc .v{font-weight:800;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kc .d{font-family:var(--mono);font-size:10px;margin-top:1px}
+.up{color:var(--green)}
+.dn{color:var(--red)}
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+@media(max-width:720px){.charts{grid-template-columns:1fr}}
+.ch{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.ch .t{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:8px}
+.evt{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;position:relative}
+@media(max-width:860px){.evt{grid-template-columns:1fr}}
+.tlx{list-style:none}
+.tlx li{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:7px 0;font-size:12.5px}
+.tlx li::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--steel);margin-top:4px}
+.tlx li.g::before{background:var(--green)}
+.tlx li.a::before{background:var(--amber-2)}
+.tlx li.v::before{background:var(--violet)}
+.tlx .tm{font-family:var(--mono);font-size:10px;color:var(--steel)}
+/* pipeline de modelos (tela 3) */
+.stages{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:stretch;margin-bottom:12px}
+@media(max-width:860px){.stages{grid-template-columns:1fr}.stages .arr{transform:rotate(90deg);justify-self:center}}
+.stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stage .et{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.stage .nm{font-weight:700;font-size:13px;margin:3px 0 2px}
+.stage .vr{font-family:var(--mono);font-size:11px;color:var(--steel)}
+.stages .arr{align-self:center;color:var(--steel);font-size:16px}
+.detchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.detchips span{font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;color:var(--steel)}
+.detchips span.on{background:var(--violet-dark);border-color:var(--violet-dark);color:#fff}
+</style>
+</head>
+<body>
+<div class="master">
+  <div class="master-in">
+    <span class="brand">DATAVISION <em>· blueprint v1</em></span>
+    <nav class="tabs"><button class="tab on" data-pane="pane-visao">📋 Visão &amp; Backlog</button><button class="tab" data-pane="pane-yuv">🔌 Integração YUV</button><button class="tab" data-pane="pane-arq">🏗 Arquitetura</button><button class="tab" data-pane="pane-tasks">✅ Tasks</button><button class="tab" data-pane="pane-mock">🖥 Portal</button></nav>
+  </div>
+</div>
+
+<!-- ============================================================ TAB 1 · VISÃO ============================================================ -->
+<section class="tabpane on" id="pane-visao">
+<header>
+  <div class="wrap">
+    <div class="eyebrow">DataVision · Blueprint de produto · agosto 2026</div>
+    <h1>DataVision — inteligência de videotelemetria<br>sobre a YUV Cloud</h1>
+    <p class="lede">A DataVision faz três coisas, bem feitas: <strong>recebe</strong> o alerta e o vídeo via Data Push da YUV, <strong>analisa</strong> o vídeo com um pipeline de IA e <strong>mostra o resultado no portal</strong>. O cliente configura no portal as regras de negócio por detecção e os modelos de IA por etapa do pipeline.</p>
+    <div class="meta">
+      <span>Código <b>DV-BP-01</b></span>
+      <span>Fonte de dados <b>YUV Cloud Services (Data Push)</b></span>
+      <span>Fases <b>0 · 1 · 2 (+3 opcional)</b></span>
+      <span>Núcleo <b>~430 h</b> · Fase 3 <b>+200 h</b></span>
+      <span>Calendário <b>~3 meses (núcleo)</b></span>
+      <span>Equipe <b>2 devs</b></span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Contexto</div>
+    <h2>Problema e tese</h2>
+    <div class="card">
+      <p>As câmeras DMS embarcadas (JC450, JC400AD) geram alertas de fadiga, distração e risco de colisão, mas o hardware roda um algoritmo limitado — <b>falsos positivos chegam ao gestor da frota</b> e degradam a confiança na telemetria. A YUV entrega os dados crus com qualidade (alarme + mídia via Data Push), mas a <b>camada de decisão</b> — o que é real, o que é ruído — fica com quem consome.</p>
+      <p>A <b>DataVision</b> ocupa exatamente essa camada, com escopo deliberadamente enxuto: <b>recebe</b> cada alerta com seu vídeo, <b>reanalisa</b> com IA (visão computacional + VLM) e <b>publica o resultado no portal</b> — confirmados com evidência em linguagem natural, rejeitados suprimidos da visão (mas auditáveis), incertos numa fila de revisão humana. Nada é devolvido à YUV e nenhum comando é enviado ao veículo: o portal é o produto.</p>
+      <p>O diferencial é o cliente operar sozinho: criar e versionar as <b>regras de negócio</b> (quais detecções, com que amostragem, com que faixas de decisão, com que teto de custo) e gerenciar os <b>modelos de IA</b> (versão por etapa, teste em shadow, promoção) — sem chamado, sem deploy. Modelo comercial: <b>B2B SaaS por veículo/mês, por módulo de detecção</b>.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>No escopo (v1)</h3>
+        <ul class="clean">
+          <li>Recepção passiva do Data Push: <code>pushAlarm</code> + <code>pushAlarmFile</code> (correlação, re-hospedagem de mídia)</li>
+          <li>Pipeline de análise: dedupe, keyframes, políticas, VLM em dois trilhos, veredito</li>
+          <li>Portal: resultados com evidência, regras de negócio, modelos de IA, revisão humana, dashboards, auditoria</li>
+          <li>Notificação simples por e-mail (opcional, por política)</li>
+          <li>Multi-tenant com isolamento por cliente e LGPD by design</li>
+          <li>Fase 3 (opcional): pré-filtro CV em CPU para derrubar o custo 60–80%</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fora do escopo (v2+)</h3>
+        <ul class="clean">
+          <li class="x">Qualquer devolutiva à YUV: tratativa de ocorrência, comando à câmera, supressão na plataforma deles</li>
+          <li class="x">API pública e webhooks de saída para sistemas do cliente</li>
+          <li class="x">Download ativo de vídeo (request-file) — v1 analisa só o que a câmera empurra</li>
+          <li class="x">Outros conectores de vídeo além da YUV</li>
+          <li class="x">Fine-tune de modelo próprio em GPU; app mobile; billing automatizado; streaming ao vivo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Sucesso</div>
+    <h2>Métricas do produto</h2>
+    <div class="kpi">
+      <div class="cell"><div class="k">Precisão</div><div class="v">≥ 95%</div><div class="d">dos confirmados são verdadeiros (vs. revisão humana)</div></div>
+      <div class="cell"><div class="k">Recall</div><div class="v">≥ 90%</div><div class="d">dos eventos reais não são rejeitados por engano</div></div>
+      <div class="cell"><div class="k">Escape ao VLM</div><div class="v">≤ 30%</div><div class="d">dos vídeos chegam à etapa cara (após Fase 3)</div></div>
+      <div class="cell"><div class="k">Custo</div><div class="v">≤ R$ 9</div><div class="d">por veículo/mês (80 alertas/dia); R$ 3–5 com a Fase 3</div></div>
+      <div class="cell"><div class="k">Alerta → portal</div><div class="v">≤ 10 min</div><div class="d">p95 nas detecções críticas (fadiga, distração, colisão, celular); EPI em batch ≤ 4 h</div></div>
+      <div class="cell"><div class="k">Onboarding</div><div class="v">≤ 1 dia</div><div class="d">novo tenant: apontar o webhook na YUV + políticas default — sem credencial de API</div></div>
+    </div>
+    <div class="card" style="margin-top:14px;border-left:4px solid var(--amber-2)">
+      <h3>Custo é KPI de engenharia, não de finanças</h3>
+      <p style="font-size:13.5px">Preço-alvo de <b>R$ 20/veículo/mês por módulo</b>. Cada real de custo operacional sai da margem — e o SLA de ≤ 10 min nas detecções críticas obriga VLM síncrono (2× o preço do batch) nesse trilho. As três alavancas de viabilidade são <b>deduplicação por janela (US-05)</b>, <b>amostragem configurável por política (US-07)</b> e <b>EPI sempre no trilho batch (US-08)</b>. A Fase 3 (pré-filtro em CPU) leva o custo de ~R$ 9 para a faixa de R$ 3–5/veículo.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Backlog</div>
+    <h2>Épicos e user stories</h2>
+    <p class="sub">Três fases de núcleo + uma opcional de custo. Estimativas incluem os testes da própria story. Critérios de aceite são o contrato de entrega — validados com dados reais da YUV, não sintéticos.</p>
+
+    <div class="fase-head"><h3>Fase 0 — Conector YUV (recepção)</h3><span class="tag">~76 h · Sprints 1–2 · marco: alarme + vídeo correlacionados e armazenados, multi-tenant</span></div>
+
+    <details class="us f0" open>
+      <summary><span class="us-id">US-01</span><span class="us-title">Ingestão Data Push multi-tenant (ack ≤ 3 s, idempotente)</span><span class="us-est">24 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como plataforma DataVision, quero receber os webhooks do Data Push da YUV em endpoints por tenant, confirmando em menos de 3 segundos e sem duplicar nada, para nunca perder um evento — a YUV descarta o dado após 3 dias de retentativas.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Endpoints por família de câmera e por tenant: <code>/yuv/{tenant}/jc450/pushAlarm</code> e <code>pushAlarmFile</code> (idem JC400/JC181/JC371), mais <code>pushHeartbeat</code></li>
+          <li>Demais webhooks (<code>pushGps</code>, <code>pushFileList</code>, <code>pushFileDownloadRequest</code>, <code>occurrence</code>) respondem 200 e arquivam o payload bruto — nada é processado na v1, nada é recusado</li>
+          <li>Resposta HTTP 200 em p95 ≤ 500 ms (contrato YUV: ≤ 3 s) — validação mínima + persistência do payload bruto + enfileiramento assíncrono</li>
+          <li>Idempotência por hash do payload: retentativas da YUV (a cada 10 min por até 3 dias) não geram caso duplicado</li>
+          <li>Chave de webhook por tenant no path; requisição sem chave válida → 401 e alarme</li>
+        </ul>
+        <h5>Referências</h5>
+        <ul class="clean">
+          <li><a href="https://docs.yuv.com.br/introdu%C3%A7%C3%A3o-1026691m0">YUV — Introdução: contrato do Data Push</a></li>
+          <li><a href="https://docs.yuv.com.br/jc450pushalarm-1036419m0">YUV — /jc450/pushAlarm (payload de alarme)</a></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="us f0">
+      <summary><span class="us-id">US-02</span><span class="us-title">Correlação alarme ↔ mídia via alarmLabel</span><span class="us-est">24 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero unir o alarme (pushAlarm) às suas mídias (pushAlarmFile) mesmo chegando separados e fora de ordem, para montar um caso completo antes da análise.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Normalização do <code>alarmLabel</code> (remoção das vírgulas) e parse do nome de arquivo <code>{imei}_{alarmLabel}_{tipo}_{seq}</code> — regra documentada pela YUV</li>
+          <li>Máquina de estados do caso: <code>aguardando_midia → midia_parcial → pronto_analise → expirado</code>, tolerante a arquivo que chega antes do alarme</li>
+          <li>N arquivos por alarme (multi-canal: JC450 tem até 5 câmeras) vinculados ao mesmo caso</li>
+          <li>Timeout configurável por detecção: mídia incompleta após X min → caso segue para análise com o que houver, marcado <code>midia_parcial</code></li>
+          <li>Nenhum caso órfão silencioso: alarme sem mídia e mídia sem alarme viram métricas com alarme de anomalia</li>
+        </ul>
+        <div class="dep">Depende de: US-01</div>
+      </div>
+    </details>
+
+    <details class="us f0">
+      <summary><span class="us-id">US-03</span><span class="us-title">Re-hospedagem e ciclo de vida de mídia</span><span class="us-est">16 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como plataforma, quero baixar cada mídia da URL da YUV assim que ela chega e guardá-la em storage próprio, para que evidências nunca dependam de URL de terceiro que pode expirar.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Download imediato da URL (CloudFront) na chegada do push, com checksum e retry + DLQ</li>
+          <li>Chave padronizada <code>tenant/imei/data/caso_id/arquivo</code>; criptografia at-rest</li>
+          <li>Lifecycle: Standard → Infrequent Access (30 d) → exclusão (90 d) — alinhado à retenção LGPD contratada</li>
+          <li>O portal nunca serve URL externa — sempre URL assinada do bucket próprio</li>
+        </ul>
+        <div class="dep">Depende de: US-01</div>
+      </div>
+    </details>
+
+    <details class="us f0">
+      <summary><span class="us-id">US-04</span><span class="us-title">Provisionamento de tenant</span><span class="us-est">12 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como operação DataVision, quero cadastrar um novo cliente em menos de um dia — chave de webhook, catálogo default, teste de eco — para que onboarding seja processo, não projeto.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>CRUD de tenant com chave de webhook exclusiva; <b>nenhuma credencial YUV é necessária</b> (v1 não chama a API da YUV)</li>
+          <li>Runbook de onboarding: solicitar ao gestor comercial YUV o apontamento do Data Push para <code>ingest.datavision.com.br/yuv/{tenant}</code> + teste de eco automatizado</li>
+          <li>Catálogo default de detecções e políticas iniciais aplicado na criação; sandbox por tenant</li>
+        </ul>
+        <div class="dep">Marco: <b>fim da Fase 0 — recebendo e correlacionando em produção</b></div>
+      </div>
+    </details>
+
+    <div class="fase-head"><h3>Fase 1 — Pipeline de análise</h3><span class="tag">~156 h · Sprints 2–4 · marco: vereditos confiáveis em produção (piloto)</span></div>
+
+    <details class="us">
+      <summary><span class="us-id">US-05</span><span class="us-title">Deduplicação por janela e casos</span><span class="us-est">24 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero agregar alertas repetidos do mesmo device + tipo dentro de uma janela, para que um episódio real vire um caso — não dez análises pagas.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Janela default de 10 min por device + tipo de alarme, configurável por detecção na política</li>
+          <li>Eventos agregados herdam o veredito do caso; corta ~30% do volume analisado</li>
+          <li>Agregação visível na auditoria (quais alarmes compõem o caso)</li>
+        </ul>
+        <div class="dep">Depende de: US-02</div>
+      </div>
+    </details>
+
+    <details class="us">
+      <summary><span class="us-id">US-06</span><span class="us-title">Worker de keyframes (grade N×N)</span><span class="us-est">20 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero converter cada clipe em uma imagem-grade de N frames com carimbo de tempo, para reduzir ~4× o custo de tokens da análise.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>ffmpeg extrai N frames uniformes (N vem da política; ex.: fadiga 9, EPI 4) e monta grade com timestamp por célula</li>
+          <li>Imagem final ≤ 1568 px no maior lado</li>
+          <li>Vídeo corrompido → estado <code>erro_midia</code>, não trava a fila</li>
+        </ul>
+        <div class="dep">Depende de: US-02, US-03</div>
+      </div>
+    </details>
+
+    <details class="us">
+      <summary><span class="us-id">US-07</span><span class="us-title">Motor de políticas (regras de negócio executáveis)</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como cliente DataVision, quero que minhas regras de negócio — quais detecções analisar, com que amostragem, com que faixas de decisão e teto de custo — sejam declarativas e versionadas, aplicadas sem deploy, para operar meu produto sem depender de engenharia.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Política por tenant × detecção: gatilho por <code>alarmTypeId</code> (inclui mídia cronometrada, id 25, quando a câmera estiver configurada para enviá-la), amostragem (todos | % | 1 a cada N | máx/dia), quantidade de frames, faixas confirma/rejeita, notificação por e-mail (imediata | resumo diário | nenhuma)</li>
+          <li>Amostragem adaptativa: infração confirmada eleva veículo/motorista a 100% por N dias, com retorno automático</li>
+          <li>Teto de custo mensal por tenant: 80% → alarme; 100% → degradação automática da amostragem (nunca estourar)</li>
+          <li>Toda mudança auditada (quem/quando/diff) e versionada com rollback</li>
+        </ul>
+        <div class="dep">Depende de: US-04, US-05</div>
+      </div>
+    </details>
+
+    <details class="us">
+      <summary><span class="us-id">US-08</span><span class="us-title">Análise VLM em dois trilhos: síncrono (crítico) + batch (EPI)</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero analisar risco de acidente em tempo quase real e EPI em lote econômico, pagando o mínimo sem comprometer segurança.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Trilho crítico (fadiga, distração, colisão, celular): chamada síncrona com fila prioritária; p95 alerta → resultado no portal ≤ 10 min, p50 ≤ 3 min</li>
+          <li>Trilho econômico (cinto e demais EPI, reprocessamentos): Batch API a cada 30 min (−50% de custo), SLA ≤ 4 h</li>
+          <li>Saída JSON estruturada por detecção: <code>{veredito, confianca, evidencia, frames_relevantes}</code>; detecções múltiplas do mesmo vídeo em um único chamado</li>
+          <li>Indisponibilidade do VLM: caso vira <code>incerto prioritário</code> na fila de revisão e é revalidado quando a API voltar — nunca segurar um possível microssono em silêncio</li>
+          <li>Custo por vídeo logado por trilho; JSON inválido → 1 retry → <code>incerto</code></li>
+        </ul>
+        <div class="dep">Depende de: US-06, US-07</div>
+      </div>
+    </details>
+
+    <details class="us">
+      <summary><span class="us-id">US-09</span><span class="us-title">Veredito, estados de visibilidade e notificação</span><span class="us-est">16 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como cliente, quero que cada veredito vire um resultado claro no portal — confirmado visível com evidência, rejeitado suprimido mas auditável, incerto na fila de revisão — com e-mail opcional, para agir sem caçar informação.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Veredito persistido com trilha auditável imutável (caso, detecção, veredito, confiança, evidência, custo, timestamps)</li>
+          <li>Estados de visibilidade: <code>confirmado</code> → feed do portal; <code>rejeitado</code> → suprimido da visão padrão, acessível em Auditoria; <code>incerto</code> → fila de revisão</li>
+          <li>Notificação por e-mail conforme a política (imediata para críticos, resumo diário, ou nenhuma) — único canal de saída da v1</li>
+        </ul>
+        <div class="dep">Depende de: US-07, US-08</div>
+      </div>
+    </details>
+
+    <details class="us">
+      <summary><span class="us-id">US-10</span><span class="us-title">Deploy, observabilidade e teste de carga</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como operação, quero o pipeline containerizado com alarmes e dashboard operacional, para rodar o piloto com segurança.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Serviços em Docker, deploy via CI sem passo manual</li>
+          <li>Alarmes: profundidade de fila (crítica em separado), taxa de erro, falha de batch, custo diário acima do teto, silêncio de tenant (via heartbeat + volume histórico)</li>
+          <li>Teste de carga com ≥ 5 mil eventos históricos reais sem perda de mensagem</li>
+        </ul>
+        <div class="dep">Depende de: US-01…US-09 · Marco: <b>fim da Fase 1 — piloto no ar</b></div>
+      </div>
+    </details>
+
+    <div class="fase-head"><h3>Fase 2 — Portal do cliente</h3><span class="tag">~200 h · Sprints 5–7 · marco: cliente vê resultados e opera regras e modelos sozinho</span></div>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-11</span><span class="us-title">Fundação do portal: auth, RBAC, auditoria</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como cliente, quero acessar um portal seguro com perfis por função e trilha de auditoria de tudo, para operar com governança.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>SPA React multi-tenant; login e-mail + MFA; perfis admin / gestor / analista</li>
+          <li>Toda mutação (regra, modelo, veredito manual) auditada: quem, quando, diff</li>
+          <li>White-label básico: logo e cor do tenant</li>
+        </ul>
+        <div class="dep">Depende de: US-04</div>
+      </div>
+    </details>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-12</span><span class="us-title">Resultados: feed de casos e detalhe com evidência</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como gestor do cliente, quero ver os resultados das análises — o que foi confirmado, com que evidência, de qual veículo e motorista — em um feed filtrável e um detalhe completo por caso, porque é para isso que eu contratei a DataVision.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Feed de casos com filtros: detecção, veredito, veículo, motorista, período, câmera; ordenação por recência ou severidade</li>
+          <li>Detalhe do caso: grade de frames com evidência destacada, explicação em linguagem natural, confiança, vídeo (URL assinada do bucket próprio), linha do tempo do caso</li>
+          <li>Rejeitados fora do feed padrão; visíveis em Auditoria com o motivo da rejeição</li>
+          <li>Deduplicação transparente: alarmes agregados apontam para o caso</li>
+        </ul>
+        <div class="dep">Depende de: US-09, US-11</div>
+      </div>
+    </details>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-13</span><span class="us-title">Regras de negócio self-service (editor + simulador)</span><span class="us-est">40 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como gestor do cliente, quero criar e editar as regras de cada detecção no portal e simular o impacto antes de publicar, para mudar comportamento em minutos, sem risco e sem chamado.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Editor visual da política (formulário → YAML versionado por trás): detecções ativas, amostragem, frames, faixas, notificação, teto</li>
+          <li>Simulador de impacto: replay dos últimos 7 dias com a regra nova → contagem por faixa e custo projetado, antes de publicar</li>
+          <li>Publicação sem deploy (hot-reload) com diff, histórico e rollback em um clique</li>
+        </ul>
+        <div class="dep">Depende de: US-07, US-11</div>
+      </div>
+    </details>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-14</span><span class="us-title">Gestão de modelos de IA (catálogo, shadow, promoção)</span><span class="us-est">40 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como gestor do cliente, quero ver e controlar quais modelos analisam meus vídeos — versão por etapa do pipeline, teste em shadow, promoção e rollback — para evoluir a qualidade com evidência, não fé.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Registro de modelos e versões (pré-filtros CV, detectores, prompts VLM) com status <code>produção | shadow | arquivada</code></li>
+          <li>Composição do pipeline por detecção: ordem das etapas e modelo+versão em cada uma, resolvida em runtime</li>
+          <li>Modo shadow: versão candidata roda em paralelo sem afetar o veredito; comparação lado a lado (precisão amostrada, custo, latência)</li>
+          <li>Promoção/rollback em um clique, com guard-rail: mínimo de N execuções em shadow e precisão ≥ limiar</li>
+        </ul>
+        <div class="dep">Depende de: US-08, US-11</div>
+      </div>
+    </details>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-15</span><span class="us-title">Console de revisão humana</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como analista, quero revisar os casos incertos em uma fila com grade de frames, sinais e atalhos de teclado, para dar o veredito final em ≤ 10 s e alimentar o dataset.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Fila priorizada, grade de frames, sinais do pipeline e opinião do VLM lado a lado; atalhos C confirma / R rejeita / S pula</li>
+          <li>Cada decisão vira rótulo (autor, timestamp), exportável JSONL/CSV por tenant</li>
+          <li>Amostragem contínua: 2% dos vereditos automáticos entram na fila como auditoria de qualidade</li>
+        </ul>
+        <div class="dep">Depende de: US-09, US-11</div>
+      </div>
+    </details>
+
+    <details class="us f2">
+      <summary><span class="us-id">US-16</span><span class="us-title">Dashboards de qualidade e custo</span><span class="us-est">24 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como gestor do cliente, quero acompanhar precisão, recall e custo — por detecção, câmera, veículo e motorista — para gerenciar meu contrato com dados.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>KPIs com meta ao lado; segmentação por detecção, câmera, veículo, motorista</li>
+          <li>Consumo vs. teto de custo com projeção do mês</li>
+          <li>Alerta automático: precisão amostrada &lt; 93% em qualquer detecção</li>
+        </ul>
+        <div class="dep">Depende de: US-15 · Marco: <b>fim da Fase 2 — portal GA</b></div>
+      </div>
+    </details>
+
+    <div class="fase-head"><h3>Fase 3 — Pré-filtro híbrido (opcional)</h3><span class="tag">~200 h · Sprints 8–10 · marco: custo/veículo −60–80% · herda o desenho do EPIC-VID-01 (Fase B)</span></div>
+
+    <details class="us f3">
+      <summary><span class="us-id">US-17</span><span class="us-title">Pré-filtro facial: EAR, PERCLOS, bocejo, head pose</span><span class="us-est">40 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero medir sinais objetivos de fadiga e distração em CPU barata, para resolver os casos óbvios sem chamar o VLM.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>MediaPipe Face Landmarker a 3–5 fps: EAR, PERCLOS, abertura de boca, yaw/pitch — série temporal salva no caso</li>
+          <li>Rosto não detectável em &gt; 50% dos frames → direto ao VLM (nunca rejeição cega)</li>
+          <li>Throughput ≥ 4 vídeos/min por vCPU em instância preemptível</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="us f3">
+      <summary><span class="us-id">US-18</span><span class="us-title">Detectores de objetos: celular + EPI (YOLO)</span><span class="us-est">84 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero detectar celular na mão e itens de EPI com modelos leves em CPU, para cobrir as detecções de segurança no pré-filtro.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>YOLOv11n fine-tunado: celular, capacete, colete refletivo (datasets abertos); cinto com ~500 imagens da frota real</li>
+          <li>mAP@50 ≥ 0,85 (capacete/colete) e ≥ 0,75 (cinto); inferência CPU ≤ 150 ms/frame (ONNX)</li>
+          <li>Versões registradas no catálogo de modelos (US-14) e promovidas via shadow</li>
+        </ul>
+        <div class="dep">Depende de: US-14, US-17 (infra compartilhada)</div>
+      </div>
+    </details>
+
+    <details class="us f3">
+      <summary><span class="us-id">US-19</span><span class="us-title">Motor de regras em três faixas</span><span class="us-est">24 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como pipeline, quero combinar os sinais do pré-filtro em regras por detecção e por câmera, confirmando/rejeitando os óbvios e mandando só os ambíguos ao VLM.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Faixas confirma direto / VLM / rejeita direto com thresholds por modelo de câmera (JC450 vs JC400AD), hot-reload</li>
+          <li>Explicabilidade: toda decisão registra a regra e os valores que dispararam</li>
+        </ul>
+        <div class="dep">Depende de: US-17, US-18</div>
+      </div>
+    </details>
+
+    <details class="us f3">
+      <summary><span class="us-id">US-20</span><span class="us-title">Calibração com vídeos rotulados</span><span class="us-est">32 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como time, quero calibrar os thresholds com 300–500 vídeos rotulados no console, para ligar o pré-filtro já batendo as metas.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>Amostra estratificada (detecção, câmera, dia/noite) rotulada via console (US-15)</li>
+          <li>Curvas precisão × recall por threshold; cortes finais: ≥ 95% na faixa confirma, ≥ 98% na faixa rejeita</li>
+          <li>Relatório de calibração versionado</li>
+        </ul>
+        <div class="dep">Depende de: US-15, US-19</div>
+      </div>
+    </details>
+
+    <details class="us f3">
+      <summary><span class="us-id">US-21</span><span class="us-title">Qualidade contínua em produção</span><span class="us-est">20 h</span></summary>
+      <div class="us-body">
+        <div class="story">Como DataVision, quero medir a qualidade real continuamente e expor no portal, para provar o serviço com dados — e reagir antes do cliente reclamar.</div>
+        <h5>Critérios de aceite</h5>
+        <ul class="ac">
+          <li>2% dos vereditos automáticos auditados por humanos (via US-15); precisão/recall amostrados por detecção e câmera</li>
+          <li>Alerta interno e badge no portal se precisão &lt; 93%</li>
+        </ul>
+        <div class="dep">Depende de: US-20 · Marco: <b>fim da Fase 3</b></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Planejamento</div>
+    <h2>Sprints e marcos</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Sprint (2 sem)</th><th>Stories</th><th>Horas</th><th>Marco</th></tr>
+      <tr><td>Sprint 1</td><td>US-01, US-02, US-04</td><td>60 h</td><td>Data Push recebido e correlacionado, multi-tenant</td></tr>
+      <tr><td>Sprint 2</td><td>US-03, US-05, US-06</td><td>60 h</td><td><b>Fase 0</b> — mídia própria; casos deduplicados com keyframes</td></tr>
+      <tr><td>Sprint 3</td><td>US-07, US-08</td><td>64 h</td><td>Vereditos nos dois trilhos com políticas por tenant</td></tr>
+      <tr><td>Sprint 4</td><td>US-09, US-10</td><td>48 h</td><td><b>Fase 1</b> — piloto no ar (resultados via consulta interna)</td></tr>
+      <tr><td>Sprint 5</td><td>US-11, US-12</td><td>64 h</td><td>Portal autenticado mostrando resultados — piloto com cliente</td></tr>
+      <tr><td>Sprint 6</td><td>US-13, US-16</td><td>64 h</td><td>Regras self-service + dashboards</td></tr>
+      <tr><td>Sprint 7</td><td>US-14, US-15</td><td>72 h</td><td><b>Fase 2</b> — portal GA (modelos de IA + console de revisão)</td></tr>
+      <tr><td>Sprints 8–10</td><td>US-17…US-21</td><td>200 h</td><td><b>Fase 3</b> — custo −60–80% (opcional, quando o volume justificar)</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Riscos</div>
+    <h2>Riscos e mitigações</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Risco</th><th>Impacto</th><th>Mitigação</th></tr>
+      <tr><td>Apontamento do webhook depende do gestor comercial YUV (por cliente)</td><td>Onboarding trava</td><td>Runbook + teste de eco automatizado (US-04); SLA combinado com a YUV; sandbox próprio</td></tr>
+      <tr><td>URLs de mídia da YUV (CloudFront) expiram ou rotacionam</td><td>Perda de evidência</td><td>Download imediato na chegada do push (US-03); nunca servir URL externa</td></tr>
+      <tr><td>Push perdido/atrasado — e a v1 não usa a API da YUV para reconciliar</td><td>Caso some sem ninguém notar</td><td>Monitor de silêncio por tenant (heartbeat + volume vs. histórico) com alarme (US-10); reconciliação via API fica para a v2</td></tr>
+      <tr><td>LGPD: imagem do motorista é dado pessoal; DataVision opera como operadora</td><td>Risco legal/comercial</td><td>DPA em contrato, retenção 90 d, acesso auditado, mascaramento em exports, base legal documentada por tenant</td></tr>
+      <tr><td>Custo do VLM acima do previsto</td><td>Margem apertada</td><td>Teto por tenant com degradação automática (US-07); dedupe (US-05); antecipar Fase 3</td></tr>
+      <tr><td>Qualidade de imagem noturna/IR pior que o esperado</td><td>Precisão abaixo da meta</td><td>Calibração separada dia/noite (US-20); IR ruim vai direto ao VLM</td></tr>
+      <tr><td>Dependência de dev único</td><td>Bus factor</td><td>Documentação por story + pair nas US-02, US-07, US-08 e US-14</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Contrato</div>
+    <h2>Definition of Done (todas as stories)</h2>
+    <div class="dod">
+      <ul class="clean">
+        <li>Código revisado (PR aprovado) e coberto por testes das regras de negócio</li>
+        <li>Deploy via CI, sem passo manual</li>
+        <li>Logs estruturados e métricas expostas para o dashboard operacional</li>
+        <li>README/runbook da story atualizado (como operar, reprocessar, reverter)</li>
+        <li>Critérios de aceite validados com dados reais da YUV, não sintéticos</li>
+        <li>Isolamento multi-tenant verificado (nenhum dado cruza tenants)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DV-BP-01 · Visão &amp; Backlog · agosto/2026 · Documento vivo — reestimar na retro de cada sprint. Escopo v1 deliberado: receber → analisar → mostrar no portal. Devolutivas à YUV, API de saída e download ativo ficam documentados como v2.</div>
+</footer>
+</section>
+<!-- ============================================================ TAB 2 · INTEGRAÇÃO YUV ============================================================ -->
+<section class="tabpane" id="pane-yuv">
+<header>
+  <div class="wrap">
+    <div class="eyebrow">DataVision · Conector YUV · contrato de integração</div>
+    <h1>Integração com a YUV Cloud Services</h1>
+    <p class="lede">Na v1 a DataVision <strong>só recebe</strong>: o Data Push da YUV entrega alarme + mídia no nosso webhook e nada é chamado de volta. Contrato extraído da documentação oficial em <a href="https://docs.yuv.com.br/">docs.yuv.com.br</a> — espelho local versionado em <code>docs/yuv/</code> (snapshot 2026-08-04).</p>
+    <div class="meta">
+      <span>Modo v1 <b>somente Data Push (recepção)</b></span>
+      <span>Ack <b>HTTP 200 em ≤ 3 s</b></span>
+      <span>Retentativa YUV <b>10 min · até 3 dias</b></span>
+      <span>API YUV <b>não usada na v1</b></span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Fundamentos</div>
+    <h2>O contrato do Data Push</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Como a YUV entrega</h3>
+        <ul class="clean">
+          <li>Webhooks JSON (<code>content-type: application/json</code>) na URL base configurada pelo gestor comercial — uma por tenant DataVision</li>
+          <li>Nosso endpoint <b>deve responder HTTP 200 em ≤ 3 s</b></li>
+          <li>Sem resposta válida: retentativas <b>a cada 10 min por até 3 dias</b>; depois o dado é <b>descartado permanentemente</b></li>
+          <li>Consequência de design: ack imediato + processamento assíncrono + idempotência obrigatória (US-01)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>O que isso simplifica na v1</h3>
+        <ul class="clean">
+          <li><b>Nenhuma credencial YUV é necessária</b> — Bearer Token só existe para chamar a API, e a v1 não chama</li>
+          <li>Onboarding de tenant = um único passo com a YUV: apontar o Data Push para <code>ingest.datavision.com.br/yuv/{tenant}</code></li>
+          <li>Rate limit da API (80/100 req/s, 429) não nos afeta — só recebemos</li>
+          <li>Analisamos o que a câmera empurra: alarme + mídia do alarme (e mídia cronometrada, se a câmera estiver configurada)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Superfície</div>
+    <h2>Webhooks recebidos e tratamento na v1</h2>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <tr><th>Webhook</th><th>Conteúdo</th><th>Tratamento v1</th></tr>
+        <tr><td class="mono">/{modelo}/pushAlarm</td><td>Alarme: imei, placa, GPS, velocidade, <code>alarmTypeId</code>, <code>alarmLabel</code>, motorista. Famílias: JC450, JC400, JC181, JC371</td><td><span class="badge b-conf">processado</span> vira caso de análise</td></tr>
+        <tr><td class="mono">/{modelo}/pushAlarmFile</td><td>Mídia do alarme: <code>deviceImei</code>, <code>fileName</code>, <code>url</code> (CloudFront)</td><td><span class="badge b-conf">processado</span> mídia baixada e vinculada ao caso</td></tr>
+        <tr><td class="mono">/{modelo}/pushHeartbeat</td><td>Saúde do device</td><td><span class="badge b-cyan">monitor</span> alimenta o monitor de silêncio por tenant</td></tr>
+        <tr><td class="mono">/{modelo}/pushGps</td><td>Posições</td><td><span class="badge b-inc">200 + arquivado</span> contexto futuro; não processado</td></tr>
+        <tr><td class="mono">/occurrence</td><td>Ocorrência da plataforma YUV (id, tipo, severidade, alarmes)</td><td><span class="badge b-inc">200 + arquivado</span></td></tr>
+        <tr><td class="mono">/{modelo}/pushFileList · /pushFileDownloadRequest</td><td>Respostas do fluxo de download ativo (que a v1 não usa)</td><td><span class="badge b-inc">200 + arquivado</span></td></tr>
+      </table>
+      </div>
+      <p style="font-size:12.5px;color:var(--steel);margin-top:8px">Regra geral: <b>tudo responde 200 e é arquivado bruto</b> — mesmo o que não é processado. Payload bruto guardado permite reprocessar quando novas capacidades entrarem.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Regra central</div>
+    <h2>Correlação alarme ↔ mídia (alarmLabel)</h2>
+    <p class="sub">Alarme e arquivos chegam em webhooks separados, sem ordem garantida. O elo é o <code>alarmLabel</code> — com uma pegadinha de formato documentada pela YUV.</p>
+    <div class="two">
+      <div class="card">
+        <h3>1 · No pushAlarm, com vírgulas</h3>
+        <div class="jsonx">{
+  "imei": "123456789101112",
+  "licensePlate": "ABC1234",
+  "alarmTypeId": 10,            <b>← Distração</b>
+  "alarmLabel": "30,31,35,33,31,32,36,25,
+                 05,22,10,51,27,00,05,00",
+  "speed": 31, "latitude": -19.876,
+  "gpsTime": "2025-05-22T13:06:36.000Z",
+  "driverName": "João da Silva"
+}</div>
+      </div>
+      <div class="card">
+        <h3>2 · No pushAlarmFile, no nome do arquivo</h3>
+        <div class="jsonx">{
+  "deviceImei": "12345678910111213",
+  "fileName": "12345678910111213_
+    <b>30313533313236250522105127000500</b>_3_01.jpg",
+  "url": "https://d2n7…cloudfront.net/…"
+}
+
+<b>fileName = {imei}_{alarmLabel}_{tipo}_{seq}</b></div>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--violet)">
+      <p style="font-size:13.5px"><b>Regra:</b> remover as vírgulas do <code>alarmLabel</code> do alarme e casar com o trecho do <code>fileName</code>. Um alarme pode ter <b>N arquivos</b> (canais e sequências diferentes — a JC450 tem até 5 câmeras). A DataVision monta o <b>caso</b> quando alarme + mídias se encontram, com timeout para mídia que não chega (US-02).</p>
+    </div>
+    <div class="card">
+      <h3>Canais por modelo (para montar o caso multi-câmera)</h3>
+      <div class="tbl-scroll"><table>
+        <tr><th>Modelo</th><th>Canais</th><th>Observação</th></tr>
+        <tr><td>JC400A / JC400P / JC400D / JC400AD</td><td class="mono">1, 2</td><td>cabine + estrada</td></tr>
+        <tr><td>JC450 · JC181 · JC371</td><td class="mono">1–5</td><td>multi-câmera; um alarme pode trazer arquivos de vários canais</td></tr>
+        <tr><td>F6N</td><td class="mono">1–8</td><td>suportado pela YUV; fora do piloto DataVision</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Catálogo</div>
+    <h2>Tipos de alarme → grupos DataVision</h2>
+    <p class="sub">Os 51 <code>alarmTypeId</code> da referência oficial, agrupados pelo tratamento que recebem no pipeline. <span class="badge b-mod">DMS</span> e <span class="badge b-rej">ADAS crítico</span> entram no trilho síncrono; <span class="badge b-cyan">EPI</span> no batch; telemetria e dispositivo não consomem vídeo (ficam arquivados como contexto).</p>
+    <div class="two">
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Alarme</th><th>Grupo</th></tr>
+        <tr><td class="mono">2</td><td>Risco de colisão</td><td><span class="badge b-rej">adas crítico</span></td></tr>
+        <tr><td class="mono">7</td><td>Nenhum rosto detectado</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">8</td><td>Olhos fechados</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">9</td><td>Bocejo</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">10</td><td>Distração</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">11</td><td>Olhando para baixo</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">12</td><td>Fumando</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">13</td><td>Uso de celular</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">20</td><td>Cansado</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">35</td><td>Fadiga</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">36</td><td>Motorista não reconhecido</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">47/48</td><td>Reconhecimento facial (falha/ok)</td><td><span class="badge b-mod">dms</span></td></tr>
+        <tr><td class="mono">37</td><td>Sem cinto</td><td><span class="badge b-cyan">epi</span></td></tr>
+        <tr><td class="mono">46</td><td>Com cinto</td><td><span class="badge b-cyan">epi</span></td></tr>
+        <tr><td class="mono">25</td><td>Foto ou vídeo cronometrado</td><td><span class="badge b-cyan">epi (gatilho)</span></td></tr>
+        <tr><td class="mono">27</td><td>Saída de faixa</td><td><span class="badge b-inc">adas</span></td></tr>
+        <tr><td class="mono">28</td><td>Proximidade veículo dianteiro</td><td><span class="badge b-inc">adas</span></td></tr>
+        <tr><td class="mono">29</td><td>Risco de colisão com pedestre</td><td><span class="badge b-rej">adas crítico</span></td></tr>
+        <tr><td class="mono">30–33</td><td>Troca de faixa · limite de velocidade · obstáculo · sinal</td><td><span class="badge b-inc">adas</span></td></tr>
+        <tr><td class="mono">49</td><td>Colisão</td><td><span class="badge b-rej">adas crítico</span></td></tr>
+      </table></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Alarme</th><th>Grupo</th></tr>
+        <tr><td class="mono">3</td><td>Vibração</td><td><span class="badge b-conf">telemetria</span></td></tr>
+        <tr><td class="mono">15</td><td>SOS</td><td><span class="badge b-rej">telemetria crítica</span></td></tr>
+        <tr><td class="mono">16–18</td><td>Aceleração · desaceleração · curva brusca</td><td><span class="badge b-conf">telemetria</span></td></tr>
+        <tr><td class="mono">19</td><td>Excesso de velocidade</td><td><span class="badge b-conf">telemetria</span></td></tr>
+        <tr><td class="mono">38</td><td>Reboque/Roubo</td><td><span class="badge b-rej">telemetria crítica</span></td></tr>
+        <tr><td class="mono">6</td><td>Calibração anormal</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">14</td><td>Câmera coberta</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">21/22</td><td>Cartão de memória (sem espaço/ausente)</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">23/24</td><td>Desconexão elétrica · baixa voltagem</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">39–45</td><td>Ponto cego GPS · desligamento · violação · tampa · bateria</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">50/51</td><td>Restaurar/desconectar óleo e energia</td><td><span class="badge b-inc">dispositivo</span></td></tr>
+        <tr><td class="mono">1</td><td>Armazenamento de vídeo do gravador</td><td><span class="badge b-conf">sistema</span></td></tr>
+        <tr><td class="mono">4/5</td><td>Vídeo/foto remota</td><td><span class="badge b-conf">sistema</span></td></tr>
+        <tr><td class="mono">26</td><td>RFID</td><td><span class="badge b-conf">sistema</span></td></tr>
+        <tr><td class="mono">34</td><td>Captura ativa</td><td><span class="badge b-conf">sistema</span></td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Reservado para a v2</div>
+    <h2>API YUV — documentada, não usada</h2>
+    <div class="card">
+      <p style="font-size:13.5px">A YUV oferece uma API completa (Bearer Token, rate limit 80/100 req/s) que a v1 <b>não consome</b>. Fica mapeada para evoluções — o espelho completo está em <code>docs/yuv/</code>:</p>
+      <div class="tbl-scroll" style="margin-top:10px">
+      <table>
+        <tr><th>Capacidade</th><th>Endpoints</th><th>Uso futuro provável</th></tr>
+        <tr><td>Download ativo de vídeo</td><td class="mono">POST /download/request-file-list · /download/request-file</td><td>gatilhos sem alarme (ex.: EPI no início de viagem); fluxo assíncrono com resposta via webhook</td></tr>
+        <tr><td>Reconciliação</td><td class="mono">GET obter-alarmes · obter-gps</td><td>detectar push perdido comparando com o histórico por IMEI</td></tr>
+        <tr><td>Devolutivas</td><td class="mono">POST /occurrence/{id}/handle · /device/send-command</td><td>tratativa automática na YUV; áudio de alerta na cabine</td></tr>
+        <tr><td>Streaming</td><td class="mono">POST /device/open-streaming · playback</td><td>live e playback no portal (URLs RTMP/FLV/HLS)</td></tr>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Consequências</div>
+    <h2>O que o contrato YUV impõe ao nosso design</h2>
+    <div class="dark-card">
+      <ul class="clean">
+        <li><b>Ack rápido ou perda de dado:</b> 200 em ≤ 3 s, retry só a cada 10 min — ingest valida o mínimo, persiste bruto e enfileira; nada de processamento inline</li>
+        <li><b>Idempotência em tudo:</b> retentativas de até 3 dias significam payloads repetidos chegando muito depois do caso resolvido</li>
+        <li><b>Ordem não garantida:</b> mídia pode chegar antes do alarme; a correlação é uma máquina de estados, não um join síncrono</li>
+        <li><b>Mídia é efêmera:</b> URL de CloudFront de terceiro — baixar na hora, re-hospedar, nunca servir externamente no portal</li>
+        <li><b>Onboarding passa pela YUV:</b> o apontamento do Data Push é feito pelo gestor comercial, por cliente — único ponto de dependência externa (sem token na v1)</li>
+        <li><b>Sem API, o silêncio é cego:</b> a v1 não reconcilia via API — monitor de silêncio (heartbeat + volume histórico) é o único detector de push parado</li>
+        <li><b>LGPD:</b> vídeo de motorista é dado pessoal — retenção, acesso auditado e base legal fazem parte do contrato com cada tenant</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DV-BP-01 · Integração YUV · agosto/2026 · Fonte: docs.yuv.com.br (snapshot em <code>docs/yuv/</code>). Campos e exemplos reproduzidos da documentação oficial; revalidar no onboarding de cada tenant.</div>
+</footer>
+</section>
+<!-- ============================================================ TAB 3 · ARQUITETURA ============================================================ -->
+<section class="tabpane" id="pane-arq">
+<header>
+  <div class="wrap">
+    <div class="eyebrow">DataVision · Infraestrutura · multi-tenant</div>
+    <h1>Arquitetura da plataforma</h1>
+    <p class="lede">Fluxo em um sentido só: <strong>YUV → ingestão → análise → portal</strong>. Referência de implantação em <strong>OCI</strong> (compartimento <code>datavision-prod</code>), com equivalentes AWS na tabela final. Todo dado carrega <code>tenant_id</code> — isolamento por RLS no banco e por prefixo no storage.</p>
+    <div class="legend">
+      <span><i class="dot-sq dF0"></i>Fase 0 · conector</span>
+      <span><i class="dot-sq dF1"></i>Fase 1 · pipeline</span>
+      <span><i class="dot-sq dF2"></i>Fase 2 · portal</span>
+      <span><i class="dot-sq dF3"></i>Fase 3 · híbrido</span>
+      <span><i class="dot-sq dFu"></i>Futuro</span>
+    </div>
+  </div>
+</header>
+
+<div class="org">
+  <div class="wrap">
+
+    <div class="layer-tag"><span class="n">0</span><h2>Origem</h2><span class="d">fora da DataVision</span></div>
+    <div class="row r2">
+      <div class="node ext">
+        <div class="svc ext">Frota do cliente</div>
+        <div class="t">Câmeras embarcadas</div>
+        <div class="d">JC450 / JC400AD (e demais modelos homologados) geram alarmes DMS/ADAS com clipes e fotos.</div>
+        <div class="spec">~80 alertas/veíc./dia · multi-canal</div>
+      </div>
+      <div class="node ext">
+        <div class="svc ext">Parceiro upstream</div>
+        <div class="t">YUV Cloud Services</div>
+        <div class="d">Homologa os equipamentos e empurra tudo via Data Push. Um apontamento de webhook por tenant — e só isso na v1.</div>
+        <div class="spec">contrato: 200 ≤ 3 s · retry 10 min / 3 d</div>
+      </div>
+    </div>
+
+    <div class="conn"><div class="arrow"><span class="lbl">HTTPS · Data Push JSON · /yuv/{tenant}/…</span><svg width="16" height="26" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="18" stroke="#8A8FA6" stroke-width="2"></line><polygon points="3,17 13,17 8,25" fill="#8A8FA6"></polygon></svg></div></div>
+
+    <div class="layer-tag"><span class="n">1</span><h2>Borda de ingestão</h2><span class="d">VCN pública · US-01</span></div>
+    <div class="row r3">
+      <div class="node f0">
+        <div class="svc">OCI API Gateway</div>
+        <div class="t">Entrada autenticada</div>
+        <div class="d">TLS, rate limit, WAF; valida a chave de webhook do tenant no path.</div>
+      </div>
+      <div class="node f0">
+        <div class="svc">Container Instances</div>
+        <div class="t">Ingest API (FastAPI)</div>
+        <div class="d">Valida o mínimo, grava payload bruto, enfileira e responde 200 — p95 ≤ 500 ms. Idempotência por hash. Tudo responde 200; só alarme + mídia seguem adiante.</div>
+        <div class="spec">contrato YUV: ack ≤ 3 s</div>
+      </div>
+      <div class="node f0">
+        <div class="svc">OCI Queue</div>
+        <div class="t">Fila de eventos + DLQ</div>
+        <div class="d">Desacopla ingestão de processamento; fila prioritária separada para o trilho crítico.</div>
+      </div>
+    </div>
+
+    <div class="conn"><div class="arrow"><span class="lbl">consumo assíncrono</span><svg width="16" height="26" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="18" stroke="#8A8FA6" stroke-width="2"></line><polygon points="3,17 13,17 8,25" fill="#8A8FA6"></polygon></svg></div></div>
+
+    <div class="layer-tag"><span class="n">2</span><h2>Correlação &amp; mídia</h2><span class="d">VCN privada · US-02, 03, 05</span></div>
+    <div class="row r3">
+      <div class="node f0">
+        <div class="svc">Container Instances</div>
+        <div class="t">Correlator</div>
+        <div class="d">Casa pushAlarm ↔ pushAlarmFile via <code>alarmLabel</code>; máquina de estados do caso; dedupe por janela (US-05).</div>
+      </div>
+      <div class="node f0">
+        <div class="svc">Container Instances</div>
+        <div class="t">Media Fetcher</div>
+        <div class="d">Baixa a URL da YUV na hora, valida checksum e grava no bucket próprio.</div>
+        <div class="spec">tenant/imei/data/caso_id/</div>
+      </div>
+      <div class="node f0">
+        <div class="svc">OCI Object Storage</div>
+        <div class="t">Buckets: raw · mídia · dataset</div>
+        <div class="d">Payloads brutos (reprocessamento futuro), mídias re-hospedadas (lifecycle 90 d, criptografia) e rótulos exportados.</div>
+      </div>
+    </div>
+
+    <div class="conn"><div class="arrow"><span class="lbl">caso pronto para análise</span><svg width="16" height="26" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="18" stroke="#8A8FA6" stroke-width="2"></line><polygon points="3,17 13,17 8,25" fill="#8A8FA6"></polygon></svg></div></div>
+
+    <div class="layer-tag"><span class="n">3</span><h2>Análise</h2><span class="d">política do tenant decide o pipeline · US-06, 07, 08 · Fase 3: 17, 18, 19</span></div>
+    <div class="row r3">
+      <div class="node">
+        <div class="svc">Container Instances</div>
+        <div class="t">Worker de keyframes</div>
+        <div class="d">ffmpeg monta a grade N×N com carimbo de tempo; N vem da política da detecção.</div>
+      </div>
+      <div class="node f3a">
+        <div class="svc">Compute Flex preemptível</div>
+        <div class="t">Pré-filtro CV <em style="color:var(--amber)">· Fase 3</em></div>
+        <div class="d">MediaPipe (EAR, PERCLOS, pose) + YOLO ONNX (celular, EPI) em CPU spot.</div>
+        <div class="spec">~15 s CPU/vídeo</div>
+      </div>
+      <div class="node f3a">
+        <div class="svc">Container Instances</div>
+        <div class="t">Motor de regras <em style="color:var(--amber)">· Fase 3</em></div>
+        <div class="d">Três faixas por detecção e câmera; thresholds hot-reload; decisão explicável.</div>
+      </div>
+    </div>
+    <div class="split">
+      <div class="c"><span class="lbl lg">óbvio → confirma direto</span></div>
+      <div class="c"><div class="arrow" style="display:flex;flex-direction:column;align-items:center"><span class="lbl la">ambíguo ↓</span><svg width="16" height="20" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="12" stroke="#B45309" stroke-width="2"></line><polygon points="3,11 13,11 8,19" fill="#B45309"></polygon></svg></div></div>
+      <div class="c"><span class="lbl lr">óbvio → rejeita direto</span></div>
+    </div>
+    <div class="row r2">
+      <div class="node ext">
+        <div class="svc ext">Serviço externo (API)</div>
+        <div class="t">VLM · dois trilhos</div>
+        <div class="d"><b>Crítico</b> (fadiga/distração/colisão/celular): síncrono prioritário, p95 ≤ 10 min alerta → portal. <b>EPI</b>: Batch (−50%), SLA 4 h. Indisponível → caso vira incerto prioritário e é revalidado depois.</div>
+        <div class="spec">chave no Vault · egress via NAT</div>
+      </div>
+      <div class="node fut">
+        <div class="svc">Compute GPU</div>
+        <div class="t">Modelo próprio (futuro)</div>
+        <div class="d">Fine-tune multi-tarefa servido em GPU, com VLM como fallback — depende do dataset rotulado da Fase 3.</div>
+      </div>
+    </div>
+
+    <div class="conn"><div class="arrow"><span class="lbl">veredito</span><svg width="16" height="26" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="18" stroke="#8A8FA6" stroke-width="2"></line><polygon points="3,17 13,17 8,25" fill="#8A8FA6"></polygon></svg></div></div>
+
+    <div class="layer-tag"><span class="n">4</span><h2>Veredito &amp; visibilidade</h2><span class="d">US-09</span></div>
+    <div class="decision">
+      <div class="b bc"><div class="k">Confirmado</div><div class="v">→ feed do portal</div><div class="d">com evidência em linguagem natural; e-mail opcional por política</div></div>
+      <div class="b br"><div class="k">Rejeitado</div><div class="v">→ suprimido</div><div class="d">fora da visão padrão; motivo registrado, acessível em Auditoria</div></div>
+      <div class="b bi"><div class="k">Incerto</div><div class="v">→ fila de revisão</div><div class="d">console humano decide; decisão vira rótulo do dataset</div></div>
+    </div>
+    <div class="row r2" style="margin-top:10px">
+      <div class="node">
+        <div class="svc">OCI Database with PostgreSQL</div>
+        <div class="t">Base de casos e vereditos</div>
+        <div class="d">Tenants, casos, vereditos, políticas, modelos, rótulos, custo. RLS por <code>tenant_id</code>; trilha de auditoria imutável.</div>
+      </div>
+      <div class="node">
+        <div class="svc">Container Instances</div>
+        <div class="t">Notificador de e-mail (opcional)</div>
+        <div class="d">Imediato para críticos ou resumo diário, conforme a política. Único canal de saída da v1 — nada volta à YUV.</div>
+      </div>
+    </div>
+
+    <div class="conn"><div class="arrow"><span class="lbl">fila de incertos + amostragem de 2%</span><svg width="16" height="26" aria-hidden="true"><line x1="8" y1="0" x2="8" y2="18" stroke="#8A8FA6" stroke-width="2"></line><polygon points="3,17 13,17 8,25" fill="#8A8FA6"></polygon></svg></div></div>
+
+    <div class="layer-tag"><span class="n">5</span><h2>Portal do cliente</h2><span class="d">Fase 2 · US-11…16</span></div>
+    <div class="row r2">
+      <div class="node f2c">
+        <div class="svc">Object Storage (site) + CDN</div>
+        <div class="t">Portal (React)</div>
+        <div class="d">Resultados com evidência, regras de negócio, modelos de IA (shadow/promoção), console de revisão, dashboards, auditoria.</div>
+        <div class="spec">app.datavision.com.br</div>
+      </div>
+      <div class="node f2c">
+        <div class="svc">API Gateway + Container Instances</div>
+        <div class="t">API do portal (interna)</div>
+        <div class="d">Serve casos, URLs assinadas de mídia, regras e modelos ao portal — autenticada por sessão do tenant. Não é API pública (isso é v2).</div>
+      </div>
+    </div>
+
+    <div class="obs">
+      <div class="t">Transversal — operação, segurança e conformidade</div>
+      <div class="items">
+        <span>OCI Monitoring (fila, erro, custo/dia, silêncio de tenant)</span>
+        <span>OCI Logging (logs estruturados)</span>
+        <span>OCI Vault (chave do VLM, assinatura de URLs)</span>
+        <span>CI/CD (GitHub Actions)</span>
+        <span>IAM: compartimento datavision-prod</span>
+        <span>LGPD: retenção 90 d · acesso auditado · DPA por tenant</span>
+      </div>
+    </div>
+
+    <section style="padding:34px 0 6px">
+      <div class="kicker">Referência rápida</div>
+      <h2 style="font-size:19px;margin-bottom:14px">De-para: função → serviço gerenciado</h2>
+      <div class="tbl-scroll">
+      <table>
+        <tr><th>Função</th><th>OCI (referência)</th><th>Equivalente AWS</th><th>Observação</th></tr>
+        <tr><td>Entrada autenticada</td><td class="oci">API Gateway</td><td class="mono">API Gateway + WAF</td><td>chave de webhook por tenant no path</td></tr>
+        <tr><td>Ingest, workers, portal</td><td class="oci">Container Instances</td><td class="mono">ECS Fargate</td><td>serverless de containers; K8s só se o volume justificar</td></tr>
+        <tr><td>Filas + DLQ (crítica separada)</td><td class="oci">OCI Queue</td><td class="mono">SQS</td><td>profundidade da crítica dispara autoscaling</td></tr>
+        <tr><td>Storage raw · mídia · dataset</td><td class="oci">Object Storage</td><td class="mono">S3</td><td>lifecycle 90 d; URL assinada; prefixo por tenant</td></tr>
+        <tr><td>Banco de casos e vereditos</td><td class="oci">Database with PostgreSQL</td><td class="mono">RDS PostgreSQL</td><td>RLS por tenant_id; particionar eventos por data</td></tr>
+        <tr><td>Pré-filtro CV (Fase 3)</td><td class="oci">Compute Flex preemptível</td><td class="mono">EC2 Spot</td><td>≈ 50% do preço on-demand</td></tr>
+        <tr><td>Segredos</td><td class="oci">Vault</td><td class="mono">Secrets Manager</td><td>nunca em env var ou código</td></tr>
+        <tr><td>Alarmes e métricas</td><td class="oci">Monitoring + Logging</td><td class="mono">CloudWatch</td><td>alarme de custo diário é pré-requisito de go-live</td></tr>
+        <tr><td>Egress para o VLM</td><td class="oci">NAT Gateway</td><td class="mono">NAT Gateway</td><td>workers em sub-rede privada; único tráfego de saída</td></tr>
+        <tr><td>Análise VLM</td><td class="oci" style="color:var(--steel)">— (externo)</td><td class="mono" style="color:var(--steel)">— (externo)</td><td>síncrono no trilho crítico, Batch no EPI</td></tr>
+      </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">DV-BP-01 · Arquitetura · agosto/2026 · VCN com duas sub-redes (pública: gateway; privada: workers e banco). Multi-tenancy: RLS no PostgreSQL + prefixo por tenant no storage + quotas de fila e custo por tenant. Fluxo unidirecional: nada volta à YUV na v1.</div>
+</footer>
+</section>
+<!-- ============================================================ TAB 4 · TASKS ============================================================ -->
+<section class="tabpane" id="pane-tasks">
+<header>
+  <div class="wrap">
+    <div class="eyebrow">DataVision · Breakdown de execução</div>
+    <h1>Tasks do time</h1>
+    <p class="lede">Desdobramento das stories das Fases 0–2 em tasks com dificuldade e senioridade mínima, prontas para importar no Jira/Linear. A Fase 3 herda o breakdown do EPIC-VID-01 e é detalhada na planning da fase. Tipos: <span style="color:#7A60C4">BACK</span> · <span style="color:#4C3E93">INFRA</span> · <span style="color:#B45309">ML/CV</span> · <span style="color:#0E7490">FRONT</span> · <span style="color:#B4472F">DADOS</span> · <span style="color:#8A8FA6">QA</span>. Horas incluem os testes da própria task.</p>
+    <div class="meta">
+      <span>Tasks detalhadas <b>62</b></span>
+      <span>Fase 0 <b>76 h</b></span>
+      <span>Fase 1 <b>156 h</b></span>
+      <span>Fase 2 <b>200 h</b></span>
+      <span>Fase 3 <b>200 h (opcional)</b></span>
+      <span>Núcleo <b>432 h</b></span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+
+    <div class="fase-head"><h3>Fase 0 — Conector YUV (recepção)</h3><span class="tag">Sprints 1–2 · 76 h</span></div>
+
+    <div class="story f0">
+      <div class="story-head"><span class="us-id">US-01</span><span class="t">Ingestão Data Push multi-tenant</span><span class="h">24 h · Sprint 1</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-01.1</td><td>Modelo de dados: tenant, device, evento bruto, caso — migrações PostgreSQL com RLS por tenant</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">—</td><td class="h">6</td></tr>
+        <tr><td class="id">T-01.2</td><td>Endpoints Data Push com path e chave por tenant: pushAlarm/pushAlarmFile/pushHeartbeat processados; demais respondem 200 e arquivam</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-01.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-01.3</td><td>Ack ≤ 3 s: raw store + enfileiramento assíncrono; idempotência por hash (retries YUV 10 min/3 d)</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-01.2</td><td class="h">6</td></tr>
+        <tr><td class="id">T-01.4</td><td>Teste de contrato com payloads reais das docs + carga básica (p95 ack ≤ 500 ms)</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-01.3</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f0">
+      <div class="story-head"><span class="us-id">US-02</span><span class="t">Correlação alarme ↔ mídia</span><span class="h">24 h · Sprint 1</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-02.1</td><td>Normalizador do alarmLabel (vírgulas → string) + parser do fileName {imei}_{label}_{tipo}_{seq}</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-01.3</td><td class="h">4</td></tr>
+        <tr><td class="id">T-02.2</td><td>Máquina de estados do caso (aguardando_midia → midia_parcial → pronto → expirado), tolerante a fora de ordem e multi-canal</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-02.1</td><td class="h">10</td></tr>
+        <tr><td class="id">T-02.3</td><td>Timeout configurável por detecção → análise com mídia parcial; métricas de órfãos com alarme</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-02.2</td><td class="h">6</td></tr>
+        <tr><td class="id">T-02.4</td><td>Testes com sequências reais: arquivo antes do alarme, N canais, duplicatas tardias</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-02.2</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f0">
+      <div class="story-head"><span class="us-id">US-03</span><span class="t">Re-hospedagem e ciclo de vida de mídia</span><span class="h">16 h · Sprint 2</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-03.1</td><td>Media fetcher: download imediato da URL YUV → bucket tenant/imei/data/caso, checksum, retry + DLQ</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-02.2</td><td class="h">8</td></tr>
+        <tr><td class="id">T-03.2</td><td>Lifecycle 90 d (IA aos 30 d) + criptografia at-rest + URLs assinadas para o portal</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-03.1</td><td class="h">4</td></tr>
+        <tr><td class="id">T-03.3</td><td>Métrica de latência push→mídia-salva + alarme de falha de download</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-03.1</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f0">
+      <div class="story-head"><span class="us-id">US-04</span><span class="t">Provisionamento de tenant</span><span class="h">12 h · Sprint 1</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-04.1</td><td>CRUD de tenant com chave de webhook exclusiva (sem credencial YUV — v1 não chama a API)</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-01.1</td><td class="h">4</td></tr>
+        <tr><td class="id">T-04.2</td><td>Runbook de onboarding (apontamento do Data Push via gestor comercial YUV) + teste de eco automatizado</td><td><span class="chip c-dados">dados</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-04.1</td><td class="h">4</td></tr>
+        <tr><td class="id">T-04.3</td><td>Catálogo default de detecções + políticas iniciais na criação do tenant + sandbox</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-04.1</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="fase-head"><h3>Fase 1 — Pipeline de análise</h3><span class="tag">Sprints 2–4 · 156 h</span></div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-05</span><span class="t">Deduplicação por janela e casos</span><span class="h">24 h · Sprint 2</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-05.1</td><td>Janela por device + tipo (default 10 min, configurável por detecção); agregados herdam o veredito</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-02.2</td><td class="h">10</td></tr>
+        <tr><td class="id">T-05.2</td><td>Persistência caso ↔ eventos agregados, visível na auditoria</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-05.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-05.3</td><td>Testes com rajadas reais (mesmo device, tipos intercalados, janelas cruzadas)</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-05.1</td><td class="h">6</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-06</span><span class="t">Worker de keyframes</span><span class="h">20 h · Sprint 2</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-06.1</td><td>Worker ffmpeg: N frames uniformes + grade (filtro tile) com carimbo de tempo; N vem da política</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-03.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-06.2</td><td>Limite 1568 px + alvo de compressão; vídeo corrompido → erro_midia sem travar a fila</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-06.1</td><td class="h">6</td></tr>
+        <tr><td class="id">T-06.3</td><td>Validação com vídeos reais JC450 e JC400AD (dia/noite/IR)</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-06.1</td><td class="h">6</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-07</span><span class="t">Motor de políticas</span><span class="h">32 h · Sprint 3</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-07.1</td><td>Schema da política (Pydantic): detecções por alarmTypeId, amostragem, frames, faixas, notificação, teto — versionado com auditoria + defaults v1</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-04.3</td><td class="h">8</td></tr>
+        <tr><td class="id">T-07.2</td><td>Resolver na ingestão: mapeia alarmTypeId → detecção, aplica amostragem e decide entrada no pipeline</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-07.1</td><td class="h">10</td></tr>
+        <tr><td class="id">T-07.3</td><td>Amostragem adaptativa: infração → 100% por N dias → retorno automático ao baseline</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-07.2</td><td class="h">6</td></tr>
+        <tr><td class="id">T-07.4</td><td>Teto de custo mensal por tenant: alarme a 80%, degradação automática a 100%</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-07.2</td><td class="h">8</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-08</span><span class="t">Análise VLM em dois trilhos</span><span class="h">32 h · Sprint 3</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-08.1</td><td>Prompts por detecção com saída JSON (veredito, confiança, evidência, frames) + few-shot com exemplos reais</td><td><span class="chip c-ml">ml/cv</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-07.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-08.2</td><td>Trilho crítico síncrono (fila prioritária, p95 ≤ 10 min, autoscaling) + trilho batch EPI; chave no Vault</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-06.1</td><td class="h">12</td></tr>
+        <tr><td class="id">T-08.3</td><td>Parser/validação do JSON + log de custo (tokens in/out) por vídeo e por trilho</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-08.2</td><td class="h">4</td></tr>
+        <tr><td class="id">T-08.4</td><td>Indisponibilidade do VLM: caso → incerto prioritário + revalidação automática + alarme de SLA</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-08.2</td><td class="h">4</td></tr>
+        <tr><td class="id">T-08.5</td><td>Avaliação inicial: 50 vídeos rotulados à mão vs. veredito; ajuste de prompts</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-08.3</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-09</span><span class="t">Veredito, visibilidade e notificação</span><span class="h">16 h · Sprint 4</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-09.1</td><td>Persistência do veredito com trilha auditável imutável</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-08.3</td><td class="h">6</td></tr>
+        <tr><td class="id">T-09.2</td><td>Estados de visibilidade: confirmado → feed; rejeitado → suprimido (auditável); incerto → fila de revisão</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-09.1</td><td class="h">6</td></tr>
+        <tr><td class="id">T-09.3</td><td>Notificador de e-mail por política: imediato (críticos) ou resumo diário, com opt-out</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-09.2</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story">
+      <div class="story-head"><span class="us-id">US-10</span><span class="t">Deploy, observabilidade e carga</span><span class="h">32 h · Sprint 4</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-10.1</td><td>Dockerização + CI/CD (GitHub Actions)</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">—</td><td class="h">8</td></tr>
+        <tr><td class="id">T-10.2</td><td>Compartimento datavision-prod: VCN 2 sub-redes, NAT, Vault, IAM</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">—</td><td class="h">8</td></tr>
+        <tr><td class="id">T-10.3</td><td>Alarmes (filas, erro, custo/dia, silêncio de tenant via heartbeat + volume) + dashboard operacional</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-10.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-10.4</td><td>Carga com ≥ 5 mil eventos históricos reais sem perda — go/no-go do piloto</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-09.2, T-10.3</td><td class="h">8</td></tr>
+      </table></div>
+    </div>
+
+    <div class="fase-head"><h3>Fase 2 — Portal do cliente</h3><span class="tag">Sprints 5–7 · 200 h</span></div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-11</span><span class="t">Fundação do portal</span><span class="h">32 h · Sprint 5</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-11.1</td><td>SPA React + design system DataVision (tokens, componentes base)</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">—</td><td class="h">8</td></tr>
+        <tr><td class="id">T-11.2</td><td>Auth multi-tenant (e-mail + MFA) + RBAC admin/gestor/analista</td><td><span class="chip c-front">front</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-11.1</td><td class="h">10</td></tr>
+        <tr><td class="id">T-11.3</td><td>Trilha de auditoria de toda mutação (quem/quando/diff) exposta no portal</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-11.2</td><td class="h">8</td></tr>
+        <tr><td class="id">T-11.4</td><td>White-label básico: logo e cor por tenant</td><td><span class="chip c-front">front</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-11.1</td><td class="h">6</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-12</span><span class="t">Resultados: feed e detalhe do caso</span><span class="h">32 h · Sprint 5</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-12.1</td><td>Feed de casos com filtros (detecção, veredito, veículo, motorista, período, câmera) e ordenação</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-11.2, T-09.2</td><td class="h">10</td></tr>
+        <tr><td class="id">T-12.2</td><td>Detalhe do caso: grade de frames com evidência destacada, explicação, confiança, linha do tempo, dedupe transparente</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-12.1</td><td class="h">12</td></tr>
+        <tr><td class="id">T-12.3</td><td>Player de vídeo com URL assinada do bucket próprio (expiração curta)</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-03.2, T-12.2</td><td class="h">6</td></tr>
+        <tr><td class="id">T-12.4</td><td>QA de ponta a ponta com casos reais do piloto</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-12.2</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-13</span><span class="t">Regras de negócio self-service</span><span class="h">40 h · Sprint 6</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-13.1</td><td>Editor visual da política (formulário → YAML versionado): detecções, amostragem, frames, faixas, notificação, teto</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-11.2, T-07.1</td><td class="h">10</td></tr>
+        <tr><td class="id">T-13.2</td><td>Validação server-side + publicação sem deploy (hot-reload no motor)</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-13.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-13.3</td><td>Simulador de impacto: replay dos últimos 7 dias com a regra candidata → contagem por faixa + custo projetado</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-13.2</td><td class="h">12</td></tr>
+        <tr><td class="id">T-13.4</td><td>Versionamento com diff e rollback em um clique</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-13.2</td><td class="h">6</td></tr>
+        <tr><td class="id">T-13.5</td><td>Teste de usabilidade com o cliente piloto</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-13.1</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-14</span><span class="t">Gestão de modelos de IA</span><span class="h">40 h · Sprint 7</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-14.1</td><td>Registro de modelos e versões (pré-filtros CV, detectores, prompts VLM) com metadados e status prod/shadow/arquivada</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-07.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-14.2</td><td>Composição do pipeline por detecção: ordem de etapas, modelo + versão por etapa, resolvida em runtime</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-14.1</td><td class="h">10</td></tr>
+        <tr><td class="id">T-14.3</td><td>Modo shadow: execução paralela sem afetar o veredito + comparação lado a lado (precisão, custo, latência)</td><td><span class="chip c-back">back</span></td><td><span class="chip n-a">alta</span></td><td><span class="chip d-sr">sênior</span></td><td class="dp">T-14.2</td><td class="h">10</td></tr>
+        <tr><td class="id">T-14.4</td><td>UI do catálogo: promoção/rollback em um clique + métricas por versão</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-14.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-14.5</td><td>Guard-rails de promoção: mínimo de N execuções em shadow e precisão ≥ limiar</td><td><span class="chip c-back">back</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-14.3</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-15</span><span class="t">Console de revisão humana</span><span class="h">32 h · Sprint 7</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-15.1</td><td>UI: fila priorizada, grade de frames, sinais + opinião do VLM lado a lado, atalhos C/R/S</td><td><span class="chip c-front">front</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-11.2</td><td class="h">16</td></tr>
+        <tr><td class="id">T-15.2</td><td>API de rótulos (autor, timestamp) + exportação contínua JSONL/CSV por tenant</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-09.1</td><td class="h">8</td></tr>
+        <tr><td class="id">T-15.3</td><td>Amostragem contínua: 2% dos vereditos automáticos entram como auditoria</td><td><span class="chip c-back">back</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-15.2</td><td class="h">4</td></tr>
+        <tr><td class="id">T-15.4</td><td>Teste de usabilidade: meta ≤ 10 s por revisão</td><td><span class="chip c-qa">qa</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-15.1</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="story f2">
+      <div class="story-head"><span class="us-id">US-16</span><span class="t">Dashboards de qualidade e custo</span><span class="h">24 h · Sprint 6</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>ID</th><th>Task</th><th>Tipo</th><th>Nível</th><th>Dev</th><th>Dep.</th><th>Horas</th></tr>
+        <tr><td class="id">T-16.1</td><td>KPIs com meta (precisão, recall, escape, custo/veíc., p95 alerta→portal) por detecção e câmera</td><td><span class="chip c-dados">dados</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-15.3</td><td class="h">10</td></tr>
+        <tr><td class="id">T-16.2</td><td>Consumo vs. teto de custo com projeção do mês</td><td><span class="chip c-dados">dados</span></td><td><span class="chip n-m">média</span></td><td><span class="chip d-pl">pleno</span></td><td class="dp">T-16.1</td><td class="h">6</td></tr>
+        <tr><td class="id">T-16.3</td><td>Alerta automático: precisão amostrada &lt; 93% em qualquer detecção</td><td><span class="chip c-infra">infra</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-16.1</td><td class="h">4</td></tr>
+        <tr><td class="id">T-16.4</td><td>Ranking de reincidência por veículo e motorista</td><td><span class="chip c-dados">dados</span></td><td><span class="chip n-b">baixa</span></td><td><span class="chip d-jr">júnior</span></td><td class="dp">T-16.1</td><td class="h">4</td></tr>
+      </table></div>
+    </div>
+
+    <div class="fase-head"><h3>Fase 3 — Pré-filtro híbrido (opcional)</h3><span class="tag">Sprints 8–10 · 200 h · breakdown detalhado na planning da fase (herda o EPIC-VID-01)</span></div>
+
+    <div class="story f3">
+      <div class="story-head"><span class="us-id">F3</span><span class="t">Resumo por story</span><span class="h">200 h</span></div>
+      <div class="tbl-scroll"><table>
+        <tr><th>Story</th><th>Entrega</th><th>Referência de execução</th><th>Horas</th></tr>
+        <tr><td class="id">US-17</td><td>Pré-filtro facial (MediaPipe: EAR, PERCLOS, bocejo, head pose) em CPU preemptível</td><td class="dp">EPIC-VID-01 · US-07/T-08.x</td><td class="h">40</td></tr>
+        <tr><td class="id">US-18</td><td>Detectores YOLO (celular, capacete, colete, cinto com dataset da frota) exportados ONNX</td><td class="dp">EPIC-VID-01 · US-08/T-09.x</td><td class="h">84</td></tr>
+        <tr><td class="id">US-19</td><td>Motor de regras em 3 faixas com thresholds por câmera e hot-reload</td><td class="dp">EPIC-VID-01 · US-09/T-10.x</td><td class="h">24</td></tr>
+        <tr><td class="id">US-20</td><td>Calibração com 300–500 vídeos rotulados no console (curvas P×R, cortes por detecção/câmera)</td><td class="dp">EPIC-VID-01 · US-11/T-12.x</td><td class="h">32</td></tr>
+        <tr><td class="id">US-21</td><td>Qualidade contínua (2% auditado) exposta no portal + alerta &lt; 93%</td><td class="dp">EPIC-VID-01 · US-12/T-13.x</td><td class="h">20</td></tr>
+      </table></div>
+    </div>
+
+    <div class="note"><b>Como usar:</b> uma linha por task no Jira/Linear, com story, tipo, horas, sprint e dependências. Tasks sem dependência entre si rodam em paralelo entre os dois devs. Senioridade é a mínima recomendada — júnior sempre com review de pleno/sênior; tasks alta/sênior pedem pair nas partes centrais (US-02, US-07, US-08, US-14).</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DV-BP-01 · Breakdown de tasks · agosto/2026 · Reestimar na planning de cada sprint; o breakdown é ponto de partida, não contrato.</div>
+</footer>
+</section>
+<!-- ============================================================ TAB 5 · PORTAL ============================================================ -->
+<section class="tabpane doc-mock" id="pane-mock">
+<header>
+  <div class="wrap">
+    <div class="eyebrow">DataVision · Portal do cliente · referência de UI</div>
+    <h1>Mockups do portal</h1>
+    <p class="lede">Cinco telas de referência, na ordem do produto: o <strong>resultado da análise</strong> (a razão de existir), as regras de negócio, a gestão de modelos de IA, o console de revisão e o dashboard de qualidade/custo. Os marcadores <span style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--violet-dark);color:#fff;font-family:var(--mono);font-size:10px;align-items:center;justify-content:center;font-weight:600">n</span> apontam comportamento esperado e task correspondente. Referência, não pixel-perfect.</p>
+  </div>
+</header>
+
+<!-- ===== TELA 1 · RESULTADOS ===== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="k">Tela 1 · US-12 · gestor do cliente</span>
+      <h2>Resultado da análise — o caso</h2>
+      <p>O coração do produto: o alerta reanalisado com evidência em linguagem natural e a linha do tempo do caso — do push da YUV ao resultado publicado. Rejeitados não aparecem aqui; ficam em Auditoria.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">app.datavision.com.br/resultados/C-8123</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="logo">DataVision <em>· Transportadora X</em></div>
+          <a href="#pane-mock">Visão geral</a>
+          <a class="on" href="#pane-mock">Resultados</a>
+          <a href="#pane-mock">Regras de negócio</a>
+          <a href="#pane-mock">Modelos de IA</a>
+          <a href="#pane-mock">Revisão</a>
+          <a href="#pane-mock">Qualidade &amp; custo</a>
+          <a href="#pane-mock">Auditoria</a>
+        </nav>
+        <div class="main">
+          <h3>Fadiga confirmada · caso C-8123 <span class="badge b-conf" style="margin-left:6px">confirmado · 0,93</span></h3>
+          <div class="sub">03/08 08:14 · BR-116 km 218 · 82 km/h · VLT-0231 · motorista João P. · JC450 (canal 1)</div>
+          <div class="evt">
+            <span class="dot" style="left:-8px;top:-8px">1</span>
+            <div>
+              <div class="grid9" style="grid-template-columns:repeat(3,1fr)">
+                <div class="cell"><span class="ts">t=0s</span></div>
+                <div class="cell hl"><span class="ts">t=15s</span><span class="fl">evidência</span></div>
+                <div class="cell hl"><span class="ts">t=19s</span><span class="fl">evidência</span></div>
+              </div>
+              <div class="mcard" style="margin-top:8px">
+                <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:4px">Evidência da análise</div>
+                <div style="font-size:12.5px">Olhos fechados por período prolongado entre 15–19 s, com queda de postura da cabeça (pitch −18°). Padrão compatível com microssono, não com piscada.</div>
+              </div>
+              <div class="mcard" style="margin-top:8px;font-size:12px;color:var(--steel)">
+                ▶ Vídeo original disponível — servido do storage DataVision (URL assinada), nunca da URL da YUV.
+              </div>
+            </div>
+            <div>
+              <span class="dot" style="right:-8px;top:-8px">2</span>
+              <div class="mcard">
+                <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:6px">Linha do tempo do caso</div>
+                <ul class="tlx">
+                  <li class="a"><span><b>08:14:31</b> · pushAlarm recebido da YUV<div class="tm">alarmTypeId 35 (Fadiga) · ack 180 ms</div></span></li>
+                  <li class="v"><span><b>08:14:58</b> · 3 mídias vinculadas ao caso<div class="tm">alarmLabel casado · vídeos re-hospedados</div></span></li>
+                  <li class="v"><span><b>08:16:02</b> · Análise concluída → confirmado (0,93)<div class="tm">política Fadiga v34 · vlm prompt-fadiga v12 · R$ 0,02</div></span></li>
+                  <li class="g"><span><b>08:16:02</b> · Resultado publicado no portal<div class="tm">feed de resultados · prioridade alta</div></span></li>
+                  <li class="g"><span><b>08:16:03</b> · E-mail enviado ao gestor<div class="tm">notificação imediata (política) · aberto às 08:21</div></span></li>
+                </ul>
+              </div>
+              <div class="mcard" style="margin-top:8px;font-size:12px;color:var(--steel);position:relative">
+                <b style="color:var(--ink)">Deduplicação:</b> 3 alarmes deste device foram agregados a este caso (janela de 10 min). Rejeitados ficam ocultos aqui e acessíveis em Auditoria.
+                <span class="dot" style="right:-6px;bottom:-6px">3</span>
+              </div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li><b class="n">1</b><span>O cliente vê a evidência: frames citados pelo VLM + explicação em linguagem natural + vídeo do storage próprio. <span class="task">T-12.2 · T-12.3</span></span></li>
+            <li><b class="n">2</b><span>Linha do tempo termina no portal: recepção → correlação → análise → publicação → e-mail opcional. Nada volta à YUV na v1. <span class="task">T-09.1 · T-09.2 · T-09.3</span></span></li>
+            <li><b class="n">3</b><span>Transparência da dedupe: eventos agregados apontam para o caso; trilha completa em Auditoria. <span class="task">T-05.2</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TELA 2 · REGRAS ===== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="k">Tela 2 · US-13 · gestor do cliente</span>
+      <h2>Regras de negócio</h2>
+      <p>Por detecção: ativa ou não, amostragem, frames e notificação — editado pelo próprio cliente, com simulação de impacto antes de publicar. Tudo versionado, nada exige deploy.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">app.datavision.com.br/regras</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="logo">DataVision <em>· Transportadora X</em></div>
+          <a href="#pane-mock">Visão geral</a>
+          <a href="#pane-mock">Resultados</a>
+          <a class="on" href="#pane-mock">Regras de negócio</a>
+          <a href="#pane-mock">Modelos de IA</a>
+          <a href="#pane-mock">Revisão</a>
+          <a href="#pane-mock">Qualidade &amp; custo</a>
+          <a href="#pane-mock">Auditoria</a>
+        </nav>
+        <div class="main pol">
+          <h3>Regras de negócio · 412 veículos</h3>
+          <div class="sub">Plano Frota Segura · v34 publicada há 3 dias por ana@transportadorax.com.br</div>
+          <span class="dot" style="right:16px;top:58px">1</span>
+          <div class="budget">
+            <span class="k">Teto de custo do mês</span>
+            <div class="bar"><i></i></div>
+            <span class="v">R$ 1.890 / R$ 3.000</span>
+          </div>
+          <div class="tbl-scroll">
+          <table>
+            <tr><th>Detecção</th><th>Ativa</th><th>Gatilho (alarme)</th><th>Amostragem</th><th>Frames</th><th>Faixas (conf/rej)</th><th>Notificação</th></tr>
+            <tr><td><b>Fadiga</b></td><td><span class="tgl"></span></td><td class="mono">35, 8, 20</td><td>100% <span class="badge b-inc" style="margin-left:4px">adaptativa</span></td><td class="mono">9</td><td class="mono">≥0,90 / ≤0,25</td><td>e-mail imediato</td></tr>
+            <tr><td><b>Distração</b></td><td><span class="tgl"></span></td><td class="mono">10, 11</td><td>100%</td><td class="mono">9</td><td class="mono">≥0,88 / ≤0,25</td><td>e-mail imediato</td></tr>
+            <tr><td><b>Uso de celular</b></td><td><span class="tgl"></span></td><td class="mono">13</td><td>100%</td><td class="mono">9</td><td class="mono">≥0,90 / ≤0,30</td><td>e-mail imediato</td></tr>
+            <tr><td><b>Sem cinto</b></td><td><span class="tgl"></span></td><td class="mono">37 · cronometrado 25</td><td>1 a cada 3 <span class="badge b-inc" style="margin-left:4px">adaptativa</span></td><td class="mono">4</td><td class="mono">≥0,92 / ≤0,20</td><td>resumo diário</td></tr>
+            <tr><td><b>Capacete</b></td><td><span class="tgl"></span></td><td class="mono">cronometrado 25</td><td>1 a cada 3</td><td class="mono">4</td><td class="mono">≥0,92 / ≤0,20</td><td>resumo diário</td></tr>
+            <tr><td><b>Colete refletivo</b></td><td><span class="tgl off"></span></td><td>—</td><td>—</td><td class="mono">—</td><td class="mono">—</td><td><span style="color:var(--steel)">não contratado</span></td></tr>
+          </table>
+          </div>
+          <div class="mcard" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <span class="badge b-cyan">simulação</span>
+            <span style="font-size:12.5px">Regra candidata <b>Fadiga v35</b> (faixa confirma ≥ 0,90 → ≥ 0,88): replay dos últimos 7 dias = <b>+41 confirmados · +R$ 96/mês projetado</b></span>
+            <span class="badge b-mod" style="margin-left:auto">Publicar v35</span>
+          </div>
+          <span class="dot" style="left:150px;top:118px">2</span>
+          <span class="dot" style="right:150px;bottom:96px">3</span>
+          <ul class="notes">
+            <li><b class="n">1</b><span>Teto de custo do tenant: a 80% alarma, a 100% o motor degrada a amostragem sozinho — nunca estoura a fatura. <span class="task">T-07.4</span></span></li>
+            <li><b class="n">2</b><span>Toggle por detecção = módulo comercial. Desligada não entra no pipeline (custo zero). Clicar na linha abre o editor completo. A coluna Gatilho mostra os alarmTypeId da YUV mapeados. <span class="task">T-13.1 · T-13.2 · T-07.2</span></span></li>
+            <li><b class="n">3</b><span>Simulador: replay dos últimos 7 dias com a regra candidata mostra impacto em volume e custo antes de publicar; publicação vira versão com diff e rollback. <span class="task">T-13.3 · T-13.4</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TELA 3 · MODELOS DE IA ===== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="k">Tela 3 · US-14 · gestor do cliente</span>
+      <h2>Modelos de IA</h2>
+      <p>O pipeline de cada detecção como composição de modelos versionados. Versão candidata roda em shadow, comparação lado a lado, promoção com guard-rail — evolução com evidência, não fé.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">app.datavision.com.br/modelos?deteccao=fadiga</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="logo">DataVision <em>· Transportadora X</em></div>
+          <a href="#pane-mock">Visão geral</a>
+          <a href="#pane-mock">Resultados</a>
+          <a href="#pane-mock">Regras de negócio</a>
+          <a class="on" href="#pane-mock">Modelos de IA</a>
+          <a href="#pane-mock">Revisão</a>
+          <a href="#pane-mock">Qualidade &amp; custo</a>
+          <a href="#pane-mock">Auditoria</a>
+        </nav>
+        <div class="main" style="position:relative">
+          <h3>Pipeline de análise · Fadiga</h3>
+          <div class="sub">Composição resolvida em runtime — mudar versão não exige deploy</div>
+          <div class="detchips">
+            <span class="on">Fadiga</span><span>Distração</span><span>Uso de celular</span><span>Sem cinto</span><span>Capacete</span>
+          </div>
+          <span class="dot" style="right:16px;top:96px">1</span>
+          <div class="stages">
+            <div class="stage">
+              <div class="et">Etapa 1 · pré-filtro <span class="badge b-inc" style="margin-left:2px">fase 3</span></div>
+              <div class="nm">mediapipe-face</div>
+              <div class="vr">v2.1 <span class="badge b-conf" style="margin-left:4px">produção</span></div>
+            </div>
+            <div class="arr">→</div>
+            <div class="stage">
+              <div class="et">Etapa 2 · regras <span class="badge b-inc" style="margin-left:2px">fase 3</span></div>
+              <div class="nm">faixas-fadiga-jc450</div>
+              <div class="vr">v8 <span class="badge b-conf" style="margin-left:4px">produção</span></div>
+            </div>
+            <div class="arr">→</div>
+            <div class="stage">
+              <div class="et">Etapa 3 · vlm</div>
+              <div class="nm">prompt-fadiga</div>
+              <div class="vr">v12 <span class="badge b-conf" style="margin-left:4px">produção</span> · v13 <span class="badge b-inc" style="margin-left:2px">shadow</span></div>
+            </div>
+          </div>
+          <span class="dot" style="right:16px;top:212px">2</span>
+          <div class="mcard" style="margin-bottom:10px">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:6px">Shadow · prompt-fadiga v13 vs v12 · 1.204 execuções em 48 h</div>
+            <div class="tbl-scroll"><table>
+              <tr><th>Métrica</th><th>v12 (produção)</th><th>v13 (shadow)</th><th>Δ</th></tr>
+              <tr><td>Precisão amostrada</td><td class="mono">95,9%</td><td class="mono">96,8%</td><td class="mono up">+0,9 pp</td></tr>
+              <tr><td>Custo por vídeo</td><td class="mono">R$ 0,021</td><td class="mono">R$ 0,019</td><td class="mono up">−8%</td></tr>
+              <tr><td>Latência p50</td><td class="mono">41 s</td><td class="mono">38 s</td><td class="mono up">−7%</td></tr>
+            </table></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+              <span class="badge b-mod">Promover v13 para produção</span>
+              <span style="font-size:11.5px;color:var(--steel)">guard-rail ok: ≥ 1.000 execuções em shadow e precisão ≥ v12</span>
+            </div>
+          </div>
+          <span class="dot" style="left:170px;bottom:118px">3</span>
+          <div class="tbl-scroll"><table>
+            <tr><th>Versão</th><th>Status</th><th>Precisão</th><th>Custo/vídeo</th><th>Execuções</th><th>Publicada</th></tr>
+            <tr><td class="mono">prompt-fadiga v13</td><td><span class="badge b-inc">shadow</span></td><td class="mono">96,8%</td><td class="mono">R$ 0,019</td><td class="mono">1.204</td><td class="mono">02/08</td></tr>
+            <tr><td class="mono">prompt-fadiga v12</td><td><span class="badge b-conf">produção</span></td><td class="mono">95,9%</td><td class="mono">R$ 0,021</td><td class="mono">48.310</td><td class="mono">11/07</td></tr>
+            <tr><td class="mono">prompt-fadiga v11</td><td><span class="badge b-rej">arquivada</span></td><td class="mono">94,1%</td><td class="mono">R$ 0,022</td><td class="mono">61.977</td><td class="mono">02/06</td></tr>
+          </table></div>
+          <ul class="notes">
+            <li><b class="n">1</b><span>Pipeline por detecção: cada etapa aponta um modelo + versão do catálogo; a composição é resolvida em runtime. Na v1 a etapa VLM é a principal; pré-filtro e regras chegam na Fase 3. <span class="task">T-14.1 · T-14.2</span></span></li>
+            <li><b class="n">2</b><span>Shadow: a candidata roda em paralelo nos mesmos casos sem afetar o veredito; comparação usa a amostragem auditada de 2%. <span class="task">T-14.3</span></span></li>
+            <li><b class="n">3</b><span>Promoção/rollback em um clique, bloqueada até cumprir o guard-rail (N execuções + precisão mínima). Tudo auditado. <span class="task">T-14.4 · T-14.5</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TELA 4 · REVISÃO ===== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="k">Tela 4 · US-15 · analista</span>
+      <h2>Console de revisão humana</h2>
+      <p>A fila de incertos resolvida em ≤ 10 s por caso: grade de frames à esquerda do olhar, sinais e opinião do VLM à direita, decisão no teclado. Cada decisão vira rótulo do dataset.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">app.datavision.com.br/revisao</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="logo">DataVision <em>· Transportadora X</em></div>
+          <a href="#pane-mock">Visão geral</a>
+          <a href="#pane-mock">Resultados</a>
+          <a href="#pane-mock">Regras de negócio</a>
+          <a href="#pane-mock">Modelos de IA</a>
+          <a class="on" href="#pane-mock">Revisão</a>
+          <a href="#pane-mock">Qualidade &amp; custo</a>
+          <a href="#pane-mock">Auditoria</a>
+        </nav>
+        <div class="main">
+          <h3>Fila de revisão</h3>
+          <div class="sub">14 casos incertos · ordenados pela prioridade da política</div>
+          <div class="rev">
+            <span class="dot" style="left:-8px;top:44px">1</span>
+            <div class="queue">
+              <div class="qh">Incertos (14)</div>
+              <div class="qi sel"><div class="t">Fadiga · JC450</div><div class="m">VLT-0231 · 08:14 · prio alta</div></div>
+              <div class="qi"><div class="t">Sem cinto · JC400AD</div><div class="m">VLT-1108 · 07:52</div></div>
+              <div class="qi"><div class="t">Celular · JC450</div><div class="m">VLT-0904 · 07:41</div></div>
+              <div class="qi"><div class="t">Fadiga · JC450</div><div class="m">VLT-0231 · 07:20</div></div>
+            </div>
+            <div class="player">
+              <span class="dot" style="right:10px;top:10px">2</span>
+              <div class="grid9">
+                <div class="cell"><span class="ts">t=0s</span></div>
+                <div class="cell"><span class="ts">t=4s</span></div>
+                <div class="cell"><span class="ts">t=8s</span></div>
+                <div class="cell"><span class="ts">t=11s</span></div>
+                <div class="cell hl"><span class="ts">t=15s</span><span class="fl">olhos fechados</span></div>
+                <div class="cell hl"><span class="ts">t=19s</span><span class="fl">olhos fechados</span></div>
+                <div class="cell"><span class="ts">t=23s</span></div>
+                <div class="cell"><span class="ts">t=26s</span></div>
+                <div class="cell"><span class="ts">t=30s</span></div>
+              </div>
+              <div class="pbar">▶ 00:15<span class="tl"></span>00:30 · clipe original</div>
+              <div class="actions">
+                <span class="dot" style="left:-8px;bottom:-8px">3</span>
+                <div class="btn ok">Confirmar<small>tecla C</small></div>
+                <div class="btn no">Rejeitar<small>tecla R</small></div>
+                <div class="btn skip">Pular<small>tecla S</small></div>
+              </div>
+            </div>
+            <div class="signals">
+              <span class="dot" style="right:-8px;top:-8px">4</span>
+              <div class="mcard">
+                <div class="sg"><div class="k"><span>PERCLOS</span><span>34%</span></div><div class="bar"><i style="width:34%;background:var(--red)"></i></div></div>
+                <div class="sg"><div class="k"><span>EAR médio</span><span>0,17</span></div><div class="bar"><i style="width:24%;background:var(--amber-2)"></i></div></div>
+                <div class="sg"><div class="k"><span>Bocejo</span><span>2×</span></div><div class="bar"><i style="width:40%;background:var(--amber-2)"></i></div></div>
+                <div class="sg"><div class="k"><span>Head pose (pitch)</span><span>−18°</span></div><div class="bar"><i style="width:55%;background:var(--red)"></i></div></div>
+              </div>
+              <div class="vlm">
+                <div class="mcard">
+                  <span class="badge b-inc">vlm · incerto · 0,64</span>
+                  <div class="jt" style="margin-top:6px">"<b>evidencia</b>": olhos fechados
+em t=15–19s; possível
+piscada longa vs microssono.
+"<b>frames</b>": [5, 6]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li><b class="n">1</b><span>Fila ordenada pela prioridade da política; mostra detecção, câmera e idade do caso. <span class="task">T-15.1</span></span></li>
+            <li><b class="n">2</b><span>Grade N×N gerada pelo worker de keyframes, com os frames citados pelo VLM destacados; clique abre o vídeo re-hospedado. <span class="task">T-15.1 · T-06.1</span></span></li>
+            <li><b class="n">3</b><span>Decisão por teclado (C/R/S); cada clique grava rótulo com autor + timestamp e alimenta o dataset do tenant. <span class="task">T-15.2</span></span></li>
+            <li><b class="n">4</b><span>Sinais do pré-filtro (quando a Fase 3 entrar) e veredito bruto do VLM lado a lado — o analista vê por que o caso chegou ali. <span class="task">T-15.1 · T-08.3</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TELA 5 · DASHBOARD ===== -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="k">Tela 5 · US-16 · gestor do cliente</span>
+      <h2>Qualidade &amp; custo</h2>
+      <p>Os KPIs do contrato ao vivo, medidos pela amostragem auditada de 2% — o cliente vê a qualidade real do serviço, segmentada por detecção e câmera.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">app.datavision.com.br/qualidade</span></div>
+      <div class="app">
+        <nav class="side">
+          <div class="logo">DataVision <em>· Transportadora X</em></div>
+          <a href="#pane-mock">Visão geral</a>
+          <a href="#pane-mock">Resultados</a>
+          <a href="#pane-mock">Regras de negócio</a>
+          <a href="#pane-mock">Modelos de IA</a>
+          <a href="#pane-mock">Revisão</a>
+          <a class="on" href="#pane-mock">Qualidade &amp; custo</a>
+          <a href="#pane-mock">Auditoria</a>
+        </nav>
+        <div class="main dash">
+          <h3>Qualidade &amp; custo · julho 2026</h3>
+          <div class="sub">Base: amostragem contínua de 2% revisada por humanos</div>
+          <span class="dot" style="right:16px;top:56px">1</span>
+          <div class="kcards">
+            <div class="kc"><div class="k">Precisão</div><div class="v">96,2%</div><div class="d up">meta ≥ 95%</div></div>
+            <div class="kc"><div class="k">Recall</div><div class="v">91,4%</div><div class="d up">meta ≥ 90%</div></div>
+            <div class="kc"><div class="k">Escape ao VLM</div><div class="v">14%</div><div class="d up">meta ≤ 30% (fase 3)</div></div>
+            <div class="kc"><div class="k">Custo / veíc. / mês</div><div class="v">R$ 6,10</div><div class="d up">meta ≤ R$ 9</div></div>
+            <div class="kc"><div class="k">p95 alerta→portal</div><div class="v">4,2 min</div><div class="d up">SLA ≤ 10 min</div></div>
+          </div>
+          <div class="charts">
+            <div class="ch">
+              <div class="t">Escape ao VLM por detecção · meta ≤ 30%</div>
+              <svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Gráfico de barras: escape ao VLM por detecção">
+                <g font-family="ui-monospace,Menlo,monospace" font-size="9">
+                  <text x="0" y="18" fill="#8A8FA6">fadiga</text><rect x="70" y="10" width="120" height="11" rx="3" fill="#D97706"></rect><text x="196" y="19" fill="#1B1D33">22%</text>
+                  <text x="0" y="40" fill="#8A8FA6">celular</text><rect x="70" y="32" width="60" height="11" rx="3" fill="#15803D"></rect><text x="136" y="41" fill="#1B1D33">11%</text>
+                  <text x="0" y="62" fill="#8A8FA6">cinto</text><rect x="70" y="54" width="152" height="11" rx="3" fill="#DC2626"></rect><text x="228" y="63" fill="#1B1D33">28%</text>
+                  <text x="0" y="84" fill="#8A8FA6">capacete</text><rect x="70" y="76" width="28" height="11" rx="3" fill="#15803D"></rect><text x="104" y="85" fill="#1B1D33">5%</text>
+                  <text x="0" y="106" fill="#8A8FA6">distração</text><rect x="70" y="98" width="48" height="11" rx="3" fill="#15803D"></rect><text x="124" y="107" fill="#1B1D33">9%</text>
+                </g>
+              </svg>
+            </div>
+            <div class="ch">
+              <div class="t">Precisão por câmera · alerta &lt; 93%</div>
+              <svg viewBox="0 0 220 130" width="100%" role="img" aria-label="Gráfico de barras: precisão por modelo de câmera">
+                <g font-family="ui-monospace,Menlo,monospace" font-size="9">
+                  <text x="0" y="30" fill="#8A8FA6">JC450</text><rect x="60" y="20" width="130" height="14" rx="3" fill="#15803D"></rect><text x="126" y="30" fill="#fff">97,1%</text>
+                  <text x="0" y="70" fill="#8A8FA6">JC400AD</text><rect x="60" y="60" width="118" height="14" rx="3" fill="#D97706"></rect><text x="120" y="70" fill="#fff">94,3%</text>
+                  <text x="0" y="110" fill="#DC2626">abaixo de 93% dispara alerta</text>
+                </g>
+              </svg>
+              <span class="dot" style="right:2px;bottom:2px">2</span>
+            </div>
+          </div>
+          <ul class="notes">
+            <li><b class="n">1</b><span>Cards com a meta contratada ao lado — verde dentro, vermelho fora. Segmentação por detecção, câmera, veículo e motorista. <span class="task">T-16.1 · T-16.4</span></span></li>
+            <li><b class="n">2</b><span>Precisão por modelo de câmera; abaixo de 93% em qualquer detecção dispara alerta ao time DataVision e badge no portal. <span class="task">T-16.3</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DV-BP-01 · Mockups do portal · agosto/2026 · Fluxo: Tela 2 configura a regra → pipeline analisa → Tela 1 mostra o resultado → incertos caem na Tela 4 → Tela 5 mede o todo → Tela 3 evolui os modelos. Layout final a critério do frontend.</div>
+</footer>
+</section>
+
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const panes=[...document.querySelectorAll('.tabpane')];
+function show(id){
+  panes.forEach(p=>p.classList.toggle('on',p.id===id));
+  tabs.forEach(t=>t.classList.toggle('on',t.dataset.pane===id));
+  window.scrollTo({top:0});
+}
+tabs.forEach(t=>t.addEventListener('click',()=>{show(t.dataset.pane);history.replaceState(null,'','#'+t.dataset.pane);}));
+const h=location.hash.replace('#','');
+if(h && document.getElementById(h)) show(h);
+</script>
+</body>
+</html>

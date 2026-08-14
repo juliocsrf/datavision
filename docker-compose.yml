@@ -1,0 +1,42 @@
+# DataVision — stack de produção (app + PostgreSQL).
+# Uso:
+#   cp .env.example .env   # edite os segredos (DV_AUTH_SECRET, POSTGRES_PASSWORD, chave de VLM)
+#   docker compose up -d --build
+# Portal em http://<host>:8300/portal  (coloque um proxy TLS na frente).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: datavision
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-datavision}
+      POSTGRES_DB: datavision
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datavision"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false        # sem .env o compose sobe; defina os segredos p/ produção
+    environment:
+      # Aponta o app para o Postgres do compose (sobrepõe o .env).
+      DV_DATABASE_URL: postgresql+psycopg://datavision:${POSTGRES_PASSWORD:-datavision}@db:5432/datavision
+      DV_DATA_DIR: /data
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8300:8300"
+    volumes:
+      - dvdata:/data        # mídia, grades e dataset de treino
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  dvdata: {}

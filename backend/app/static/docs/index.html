@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVision — Guia de Conexão (YUV ↔ DataVision)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F7; --card:#FFFFFF; --line:#E4E4E7; --line-2:#C6CED6;
+  --ink:#12171B; --ink-2:#44525E; --ink-3:#5C6773;
+  --accent:#0F7E93; --accent-2:#0B5C6E; --accent-tint:#E3F3F7;
+  --danger:#B42318; --success:#067647; --warning:#B54708;
+  --sidebar:#FAFAFA;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Sora',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+code,.mono{font-family:var(--mono);font-size:.9em}
+a{color:var(--accent-2);text-decoration:none;border-bottom:1px solid var(--accent-tint)}
+.master{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.master::before{content:'';display:block;height:3px;background:linear-gradient(90deg,#312E81,#0F7E93,#4FD4E8)}
+.master-in{max-width:1000px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lock{display:flex;align-items:center;gap:11px}
+.word{display:flex;flex-direction:column;font-weight:600;font-size:12px;letter-spacing:-.02em;line-height:1;text-transform:uppercase}
+.word .a{color:var(--ink)} .word .b{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{font:600 13.5px var(--sans);color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.12s}
+.tab:hover{background:var(--accent-tint);color:var(--accent-2)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{padding:40px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+h1{font-size:34px;font-weight:600;letter-spacing:-.02em}
+.lede{color:var(--ink-2);font-weight:300;max-width:720px;margin-top:12px;font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.meta span{font-family:var(--mono);font-size:11.5px;background:var(--sidebar);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink-3)}
+.meta span b{color:var(--ink);font-weight:500}
+.pane{display:none;padding:8px 0 60px}
+.pane.on{display:block}
+section{padding:28px 0 0}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);margin-bottom:6px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+h3{font-size:17px;font-weight:600;margin:20px 0 8px}
+.sub{color:var(--ink-2);font-weight:300;font-size:14.5px;margin-bottom:16px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(18,23,27,.04)}
+.card h3{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:11px 14px;background:var(--sidebar);border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.mono,th.mono{font-family:var(--mono)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 7px}
+.t-in{background:#E3F3F7;color:var(--accent-2)} .t-out{background:#EFE7FB;color:#6D28D9}
+.t-free{background:#E6F4EC;color:var(--success)} .t-crit{background:#FBE9E7;color:var(--danger)}
+ul.clean{list-style:none;margin:4px 0}
+ul.clean li{padding:5px 0 5px 22px;position:relative;font-size:14px}
+ul.clean li::before{content:'▸';position:absolute;left:2px;color:var(--accent);font-family:var(--mono)}
+ol.steps{list-style:none;counter-reset:s;margin:6px 0}
+ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-family:var(--mono);font-size:13px;display:flex;align-items:center;justify-content:center}
+.note{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:14px;margin:12px 0;background:var(--card)}
+.note.warn{border-left-color:var(--warning)}
+.note.ok{border-left-color:var(--success)}
+.method{font-family:var(--mono);font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;color:#fff}
+.m-post{background:var(--accent)} .m-get{background:#6D28D9}
+.endpoint{font-family:var(--mono);font-size:13px;display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.endpoint:last-child{border-bottom:none}
+pre.code{font-family:var(--mono);font-size:12.5px;background:#0E1114;color:#C7CBE8;border-radius:10px;padding:14px 16px;line-height:1.65;overflow-x:auto;white-space:pre;margin:8px 0}
+pre.code .c{color:#6B7A8D} pre.code .k{color:#8AE6F2} pre.code .s{color:#B7E39B} pre.code .n{color:#F5B77A}
+.diagram{font-family:var(--mono);font-size:12px;background:var(--sidebar);border:1px solid var(--line);border-radius:10px;padding:16px;line-height:1.7;overflow-x:auto;white-space:pre;color:var(--ink-2)}
+.hdrs{font-family:var(--mono);font-size:12.5px;line-height:1.9}
+.hdrs b{color:var(--accent-2)}
+footer{padding:28px 0 50px;color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--line);margin-top:20px}
+.pill{font-family:var(--mono);font-size:11px;background:var(--sidebar);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+
+<div class="master"><div class="master-in">
+  <div class="lock">
+    <svg class="mark" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z" stroke="#0F7E93" stroke-width="1.6"/>
+      <circle cx="12" cy="11" r="3.1" stroke="#12171B" stroke-width="1.6"/>
+      <circle cx="12" cy="11" r="1" fill="#0F7E93"/>
+    </svg>
+    <div class="word"><span class="a">Data</span><span class="b">Vision</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-p="visao">Visão geral</button>
+    <button class="tab" data-p="entrada">Entrada · Data Push</button>
+    <button class="tab" data-p="retorno">Retorno · Callback</button>
+    <button class="tab" data-p="seguranca">Segurança</button>
+    <button class="tab" data-p="testes">Testes</button>
+    <button class="tab" data-p="ref">Referência</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Guia de integração · v1.0</div>
+  <h1>Conexão YUV ↔ DataVision</h1>
+  <p class="lede">A YUV envia o alerta + a URL do vídeo por <b>Data Push</b> (entrada). A DataVision
+  baixa, analisa com o pipeline de IA e <b>devolve o resultado + uma amostra</b> ao seu sistema por um
+  <b>callback assinado</b> (retorno). Todo o contrato é HTTPS, com assinatura HMAC, assinatura assimétrica
+  Ed25519 e segredos cifrados em repouso.</p>
+  <div class="meta">
+    <span>base pública: <b>https://datavision.suaempresa.com.br</b></span>
+    <span>webhook key (demo): <b>demo-webhook-key</b></span>
+    <span>ack da entrada: <b>≤ 3 s</b></span>
+    <span>assinatura: <b>HMAC-SHA256 + Ed25519</b></span>
+  </div>
+</header>
+
+<!-- ================= VISÃO GERAL ================= -->
+<div class="pane on" id="visao">
+<section>
+  <div class="kicker">Como as duas pontas conversam</div>
+  <h2>Fluxo de ponta a ponta</h2>
+  <p class="sub">Dois sentidos independentes. A entrada segue o Data Push da YUV; o retorno é um contrato
+  da DataVision que o <b>receptor</b> (a plataforma YUV ou o seu TMS) implementa.</p>
+  <div class="diagram">
+  ┌────────────┐   1. pushAlarm (alerta + metadados)      ┌──────────────────────┐
+  │            │ ───────────────────────────────────────▶ │                      │
+  │    YUV      │   2. pushAlarmFile (URL do vídeo)         │      DataVision      │
+  │ Data Push   │ ───────────────────────────────────────▶ │  (recebe · analisa)  │
+  │            │                                           │                      │
+  └────────────┘   ◀───────  HTTP 200 em ≤ 3 s  ──────────  └──────────┬───────────┘
+                                                                       │  baixa o vídeo,
+                                                                       │  extrai frames,
+                                                                       │  YOLO+MediaPipe → VLM
+                                                                       ▼
+  ┌──────────────────────┐   3. POST resultado + amostra_url (assinado)   ┌──────────────┐
+  │  Seu sistema / YUV    │ ◀───────────────────────────────────────────  │  DataVision  │
+  │  (receptor do retorno)│   X-DV-Signature (HMAC) · X-DV-Signature-Ed25519 │  (devolve)   │
+  │       responde 2xx    │ ───────────────────────────────────────────▶  └──────────────┘
+  └──────────────────────┘
+  </div>
+  <div class="note warn"><b>Sobre a API de retorno da YUV.</b> A plataforma YUV pode ainda não ter um
+  endpoint para <i>receber</i> a análise de terceiros — e tudo bem. Este guia descreve o contrato que a YUV
+  (ou o seu TMS) precisa implementar do lado do <b>receptor</b>. Na aba <b>Retorno</b> há um verificador de
+  assinatura pronto para colar.</div>
+</section>
+<section>
+  <div class="two">
+    <div class="card"><h3>O que a DataVision recebe</h3>
+      <ul class="clean">
+        <li><b>pushAlarm</b> — alerta com IMEI, alarmTypeId, alarmLabel, GPS, placa, horário.</li>
+        <li><b>pushAlarmFile</b> — nome e <b>URL</b> do vídeo/imagem no storage da OCI.</li>
+        <li>Idempotência por hash: retransmissões da YUV não geram caso duplicado.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>O que a DataVision devolve</h3>
+      <ul class="clean">
+        <li><b>veredito</b> por detecção (capacete, celular, sonolência…) + confiança.</li>
+        <li><b>amostra_url</b> — imagem anotada com as caixas onde a IA baseou a decisão.</li>
+        <li>modelo usado, custo, GPS e horário — assinado e verificável.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ================= ENTRADA ================= -->
+<div class="pane" id="entrada">
+<section>
+  <div class="kicker">YUV → DataVision</div>
+  <h2>Entrada · Data Push</h2>
+  <p class="sub">Configure o Data Push da YUV para os endpoints abaixo. A <code>webhook_key</code> autentica
+  o tenant; a assinatura HMAC (opcional, recomendada) é a segunda camada.</p>
+  <div class="card">
+    <div class="endpoint"><span class="method m-post">POST</span> <span>/yuv/<b>{webhook_key}</b>/{familia}/pushAlarm</span> <span class="tag t-in">alerta</span></div>
+    <div class="endpoint"><span class="method m-post">POST</span> <span>/yuv/<b>{webhook_key}</b>/{familia}/pushAlarmFile</span> <span class="tag t-in">mídia</span></div>
+    <div class="endpoint"><span class="method m-get">GET</span> <span>/yuv/<b>{webhook_key}</b>/eco</span> <span class="tag t-free">teste</span></div>
+    <p class="sub" style="margin-top:12px">Famílias aceitas: <span class="pill">jc450</span> <span class="pill">jc400</span>
+    <span class="pill">jc181</span> <span class="pill">jc371</span> <span class="pill">jc200</span>. Corpo máximo: <b>8 MB</b>.</p>
+  </div>
+
+  <h3>Regras do contrato</h3>
+  <div class="tbl-scroll"><table>
+    <tr><th>Regra</th><th>Comportamento da DataVision</th></tr>
+    <tr><td>Ack</td><td>Responde <b>HTTP 200</b> em ≤ 3 s; persiste o bruto e processa de forma assíncrona.</td></tr>
+    <tr><td>Retentativa</td><td>Aceita as retransmissões da YUV (a cada 10 min por até 3 dias) de forma idempotente.</td></tr>
+    <tr><td>Idempotência</td><td>Hash do corpo — o mesmo payload nunca vira dois casos.</td></tr>
+    <tr><td>Ordem</td><td>Mídia que chega antes do alarme fica "órfã" e é vinculada quando o alarme chega.</td></tr>
+  </table></div>
+
+  <h3>Exemplo — pushAlarm</h3>
+  <pre class="code"><span class="c"># família jc450 · webhook_key demo</span>
+curl -X POST https://datavision.suaempresa.com.br/yuv/<span class="k">demo-webhook-key</span>/jc450/pushAlarm \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d '[{
+    <span class="k">"imei"</span>: <span class="s">"864993060011237"</span>,
+    <span class="k">"alarmTypeId"</span>: <span class="n">25</span>,
+    <span class="k">"alarmLabel"</span>: <span class="s">"Photograph,Regular photo"</span>,
+    <span class="k">"gateTime"</span>: <span class="s">"2026-08-05T13:22:41Z"</span>,
+    <span class="k">"latitude"</span>: <span class="n">-25.4809</span>, <span class="k">"longitude"</span>: <span class="n">-49.3068</span>, <span class="k">"speed"</span>: <span class="n">63</span>,
+    <span class="k">"licensePlate"</span>: <span class="s">"ABC1D23"</span>, <span class="k">"channel"</span>: <span class="n">1</span>
+  }]'</pre>
+
+  <h3>Exemplo — pushAlarmFile</h3>
+  <pre class="code">curl -X POST https://datavision.suaempresa.com.br/yuv/<span class="k">demo-webhook-key</span>/jc450/pushAlarmFile \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d '[{
+    <span class="k">"imei"</span>: <span class="s">"864993060011237"</span>,
+    <span class="k">"fileName"</span>: <span class="s">"864993060011237_Photograph_1_0.mp4"</span>,
+    <span class="k">"url"</span>: <span class="s">"https://&lt;storage-oci&gt;/.../864993060011237_Photograph_1_0.mp4"</span>,
+    <span class="k">"alarmLabel"</span>: <span class="s">"Photograph,Regular photo"</span>
+  }]'</pre>
+  <p class="sub">O <code>fileName</code> segue o padrão <code>{imei}_{alarmLabel}_{tipo}_{seq}</code> (as vírgulas do
+  alarmLabel são removidas) — é assim que a DataVision correlaciona a mídia ao alarme.</p>
+
+  <h3>Assinatura HMAC (opcional, recomendada)</h3>
+  <p class="sub">Quando o tenant tem <code>webhook_secret</code> configurado, a DataVision passa a <b>exigir</b>
+  dois cabeçalhos. Assim, mesmo que a URL vaze, ninguém injeta eventos.</p>
+  <pre class="code"><span class="c"># assinatura = "sha256=" + HMAC_SHA256(secret, "{timestamp}." + corpo_bruto)</span>
+TS=$(date +%s)
+BODY='[{"imei":"864993060011237","alarmTypeId":25}]'
+SIG="sha256=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" -r | cut -d' ' -f1)"
+
+curl -X POST .../jc450/pushAlarm \
+  -H <span class="s">"X-DV-Timestamp: $TS"</span> \
+  -H <span class="s">"X-DV-Signature: $SIG"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> -d "$BODY"</pre>
+  <div class="note">Janela anti-replay: <b>±300 s</b> entre o <code>X-DV-Timestamp</code> e o relógio do servidor.
+  Sincronize por NTP.</div>
+</section>
+</div>
+
+<!-- ================= RETORNO ================= -->
+<div class="pane" id="retorno">
+<section>
+  <div class="kicker">DataVision → seu sistema / YUV</div>
+  <h2>Retorno · Result Callback</h2>
+  <p class="sub">Ao concluir a análise, a DataVision faz um <b>POST</b> no seu <code>callback_url</code> (configurado
+  no portal). O corpo é JSON, assinado. Responda <b>2xx</b>; qualquer outra coisa é reenfileirada com backoff.</p>
+
+  <div class="card"><h3>Cabeçalhos de cada entrega</h3>
+    <div class="hdrs">
+      <b>X-DV-Event</b>: analise.concluida<br>
+      <b>X-DV-Delivery-Id</b>: 4821<br>
+      <b>X-DV-Timestamp</b>: 1754399999<br>
+      <b>X-DV-Signature</b>: sha256=… &nbsp;<span class="c">// HMAC do callback_secret</span><br>
+      <b>X-DV-Signature-Ed25519</b>: base64… &nbsp;<span class="c">// verifica com nossa chave pública</span>
+    </div>
+  </div>
+
+  <h3>Corpo do retorno</h3>
+  <pre class="code">{
+  <span class="k">"evento"</span>: <span class="s">"analise.concluida"</span>, <span class="k">"contrato"</span>: <span class="s">"1.0"</span>,
+  <span class="k">"datavision_caso_id"</span>: <span class="n">1287</span>,
+  <span class="k">"dispositivo"</span>: { <span class="k">"imei"</span>: <span class="s">"864993060011237"</span>, <span class="k">"placa"</span>: <span class="s">"ABC1D23"</span>, <span class="k">"camera"</span>: <span class="s">"jc450"</span> },
+  <span class="k">"alarme"</span>: { <span class="k">"alarmTypeId"</span>: <span class="n">25</span>, <span class="k">"alarmLabel"</span>: <span class="s">"Photograph Regular photo"</span> },
+  <span class="k">"veredito"</span>: <span class="s">"confirmado"</span>, <span class="k">"confianca"</span>: <span class="n">0.94</span>,
+  <span class="k">"deteccoes"</span>: [
+    { <span class="k">"chave"</span>: <span class="s">"capacete"</span>, <span class="k">"rotulo"</span>: <span class="s">"Capacete de segurança"</span>,
+      <span class="k">"veredito"</span>: <span class="s">"infracao"</span>, <span class="k">"status"</span>: <span class="s">"confirmado"</span>,
+      <span class="k">"confianca"</span>: <span class="n">0.94</span>, <span class="k">"metodo"</span>: <span class="s">"yolo"</span>,
+      <span class="k">"box_2d"</span>: [<span class="n">120</span>,<span class="n">340</span>,<span class="n">470</span>,<span class="n">660</span>], <span class="c">// [ymin,xmin,ymax,xmax] 0–1000</span>
+      <span class="k">"evidencia"</span>: <span class="s">"motorista sem capacete nos frames centrais"</span> }
+  ],
+  <span class="k">"amostra_url"</span>: <span class="s">"https://datavision.suaempresa.com.br/yuv/resultado/1287/amostra.jpg?exp=1755000000&amp;sig=…"</span>,
+  <span class="k">"modelo"</span>: { <span class="k">"chave"</span>: <span class="s">"prompt-epi"</span>, <span class="k">"versao"</span>: <span class="s">"v1"</span> },
+  <span class="k">"custo_brl"</span>: <span class="n">0.0021</span>,
+  <span class="k">"localizacao"</span>: { <span class="k">"lat"</span>: <span class="n">-25.4809</span>, <span class="k">"lng"</span>: <span class="n">-49.3068</span>, <span class="k">"velocidade"</span>: <span class="n">63</span> },
+  <span class="k">"analisado_em"</span>: <span class="s">"2026-08-05T13:23:07Z"</span>
+}</pre>
+
+  <div class="two">
+    <div class="card"><h3>amostra_url</h3>
+      <p class="sub" style="margin:0">URL pública, mas só serve com <b>token HMAC</b> válido e dentro da validade
+      (<code>exp</code>). Não expõe o portal nem credenciais. Padrão: <b>7 dias</b>. É a grade de keyframes com as
+      caixas coloridas da detecção.</p>
+    </div>
+    <div class="card"><h3>Política de envio</h3>
+      <p class="sub" style="margin:0">Escolha no portal o que dispara retorno:
+      <span class="pill">confirmado</span> (só infrações), <span class="pill">confirmado_incerto</span>,
+      <span class="pill">todos</span> ou <span class="pill">nenhum</span>.</p>
+    </div>
+  </div>
+
+  <h3>Retentativa</h3>
+  <p class="sub">Até <b>6 tentativas</b> com backoff exponencial (30 s, 1 min, 2 min, 4 min…). Guarde o
+  <code>X-DV-Delivery-Id</code> para ser idempotente do seu lado.</p>
+
+  <h3>Verificador do receptor (Python / Flask)</h3>
+  <p class="sub">Cole no seu endpoint. Valida o HMAC (segredo compartilhado) e o Ed25519 (com a nossa chave
+  pública de <code>/yuv/.well-known/datavision-ed25519.pem</code>).</p>
+  <pre class="code"><span class="k">import</span> base64, hashlib, hmac, time
+<span class="k">from</span> flask <span class="k">import</span> Flask, request, abort
+<span class="k">from</span> cryptography.hazmat.primitives.asymmetric.ed25519 <span class="k">import</span> Ed25519PublicKey
+
+CALLBACK_SECRET = <span class="s">b"...o callback_secret gerado no portal..."</span>
+PUBKEY = Ed25519PublicKey.from_public_bytes(base64.b64decode(<span class="s">"&lt;public_key_b64&gt;"</span>))
+TOLERANCIA = <span class="n">300</span>
+app = Flask(__name__)
+
+<span class="k">@app.post</span>(<span class="s">"/datavision/retorno"</span>)
+<span class="k">def</span> receber():
+    corpo = request.get_data()
+    ts = request.headers.get(<span class="s">"X-DV-Timestamp"</span>, <span class="s">""</span>)
+    <span class="k">if</span> <span class="k">not</span> ts.isdigit() <span class="k">or</span> abs(time.time() - int(ts)) &gt; TOLERANCIA:
+        abort(<span class="n">401</span>)                                  <span class="c"># anti-replay</span>
+    assinado = <span class="s">f"{ts}."</span>.encode() + corpo
+    esperado = <span class="s">"sha256="</span> + hmac.new(CALLBACK_SECRET, assinado, hashlib.sha256).hexdigest()
+    <span class="k">if</span> <span class="k">not</span> hmac.compare_digest(esperado, request.headers.get(<span class="s">"X-DV-Signature"</span>, <span class="s">""</span>)):
+        abort(<span class="n">401</span>)                                  <span class="c"># HMAC</span>
+    <span class="k">try</span>:                                          <span class="c"># Ed25519 (defesa extra)</span>
+        PUBKEY.verify(base64.b64decode(request.headers[<span class="s">"X-DV-Signature-Ed25519"</span>]), assinado)
+    <span class="k">except</span> Exception:
+        abort(<span class="n">401</span>)
+    dados = request.get_json()
+    <span class="c"># processa dados["veredito"], dados["deteccoes"]; baixa dados["amostra_url"]</span>
+    <span class="k">return</span> <span class="s">""</span>, <span class="n">200</span>                                <span class="c"># 2xx = entregue</span></pre>
+</section>
+</div>
+
+<!-- ================= SEGURANÇA ================= -->
+<div class="pane" id="seguranca">
+<section>
+  <div class="kicker">Camadas de defesa</div>
+  <h2>Segurança &amp; criptografia</h2>
+  <p class="sub">A integração foi desenhada para o pior caso: URL vazada, receptor comprometido, replay.
+  Nenhuma camada sozinha é o ponto único de falha.</p>
+  <div class="tbl-scroll"><table>
+    <tr><th>Camada</th><th>O quê</th><th>Como</th></tr>
+    <tr><td>Transporte</td><td>TLS 1.2+ obrigatório</td><td>HTTPS ponta a ponta; o retorno recusa destino que não seja HTTPS.</td></tr>
+    <tr><td>Autenticidade (entrada)</td><td>HMAC-SHA256</td><td><code>X-DV-Signature</code> sobre <code>{ts}.+corpo</code>, tempo constante.</td></tr>
+    <tr><td>Autenticidade (retorno)</td><td>HMAC + <b>Ed25519</b></td><td>Assimétrica: o receptor verifica com a <b>nossa chave pública</b>, sem segredo compartilhado.</td></tr>
+    <tr><td>Anti-replay</td><td>Janela de tempo</td><td>Timestamp assinado; ±300 s de tolerância.</td></tr>
+    <tr><td>Segredos em repouso</td><td><b>Cifrados</b> (AEAD)</td><td>webhook/callback secret guardados com AES autenticado (Fernet); master key vem de cofre (OCI Vault/KMS).</td></tr>
+    <tr><td>SSRF (saída)</td><td>Allowlist + bloqueio de IP interno</td><td>O callback nunca resolve para IP privado/loopback/reservado.</td></tr>
+    <tr><td>Vazamento em log</td><td>Minimização</td><td>Nunca logamos a URL/token completos — só o host.</td></tr>
+    <tr><td>Amostra</td><td>URL assinada e expirável</td><td>Token HMAC por caso + <code>exp</code>; sem sessão do portal.</td></tr>
+  </table></div>
+
+  <div class="two">
+    <div class="card"><h3>Chave pública Ed25519</h3>
+      <div class="endpoint"><span class="method m-get">GET</span> <span>/yuv/.well-known/datavision-ed25519.pem</span></div>
+      <div class="endpoint"><span class="method m-get">GET</span> <span>/yuv/.well-known/datavision-ed25519.json</span></div>
+      <p class="sub" style="margin-top:10px">A privada nunca sai do servidor (arquivo 0600, fora do versionamento).
+      Publique só a pública no receptor.</p>
+    </div>
+    <div class="card"><h3>Rotação de segredos</h3>
+      <p class="sub" style="margin:0">Gere/rotacione <code>webhook_secret</code> e <code>callback_secret</code> pelo
+      portal (<code>POST /api/portal/integracao</code>). O valor aparece <b>uma única vez</b> na resposta e é
+      guardado cifrado — nunca relido em claro.</p>
+    </div>
+  </div>
+  <div class="note ok"><b>Produção.</b> Defina <code>DV_MASTER_KEY</code> a partir de um cofre (OCI Vault/KMS)
+  para a cifragem em repouso, e <code>DV_WEBHOOK_EXIGE_ASSINATURA=true</code> para tornar o HMAC obrigatório
+  em todos os tenants.</div>
+</section>
+</div>
+
+<!-- ================= TESTES ================= -->
+<div class="pane" id="testes">
+<section>
+  <div class="kicker">Antes de ir para produção</div>
+  <h2>Roteiro de testes</h2>
+  <ol class="steps">
+    <li><b>Eco</b> — confirma que a chave do tenant está ativa.
+      <pre class="code">curl https://datavision.suaempresa.com.br/yuv/demo-webhook-key/eco
+<span class="c"># {"ok":true,"servico":"DataVision ingest","assinatura_hmac":"opcional"}</span></pre></li>
+    <li><b>Data Push simulado</b> — envie um pushAlarm e um pushAlarmFile (aba Entrada) e confira o caso no portal.</li>
+    <li><b>Chave pública</b> — baixe a pubkey Ed25519 e configure no receptor.
+      <pre class="code">curl https://datavision.suaempresa.com.br/yuv/.well-known/datavision-ed25519.pem</pre></li>
+    <li><b>Testar retorno</b> — dispara um POST de teste assinado ao seu callback e mostra o HTTP recebido.
+      <pre class="code">curl -X POST https://datavision.suaempresa.com.br/api/portal/integracao/testar \
+  -H <span class="s">"X-Portal-Key: demo-portal-key"</span>
+<span class="c"># {"ok":true,"http_status":200,"host":"seu-sistema.com.br"}</span></pre></li>
+    <li><b>Fim a fim</b> — envie um evento real, aguarde a análise e verifique a assinatura no seu receptor.</li>
+  </ol>
+</section>
+</div>
+
+<!-- ================= REFERÊNCIA ================= -->
+<div class="pane" id="ref">
+<section>
+  <div class="kicker">Consulta rápida</div>
+  <h2>Referência</h2>
+
+  <h3>Endpoints</h3>
+  <div class="tbl-scroll"><table>
+    <tr><th>Método</th><th>Caminho</th><th>Sentido</th><th>Para quê</th></tr>
+    <tr><td class="mono">POST</td><td class="mono">/yuv/{key}/{familia}/pushAlarm</td><td><span class="tag t-in">entrada</span></td><td>alerta</td></tr>
+    <tr><td class="mono">POST</td><td class="mono">/yuv/{key}/{familia}/pushAlarmFile</td><td><span class="tag t-in">entrada</span></td><td>URL do vídeo</td></tr>
+    <tr><td class="mono">GET</td><td class="mono">/yuv/{key}/eco</td><td><span class="tag t-in">entrada</span></td><td>teste de onboarding</td></tr>
+    <tr><td class="mono">POST</td><td class="mono">{callback_url}</td><td><span class="tag t-out">retorno</span></td><td>resultado + amostra_url</td></tr>
+    <tr><td class="mono">GET</td><td class="mono">/yuv/resultado/{caso}/amostra.jpg</td><td><span class="tag t-out">retorno</span></td><td>amostra (token)</td></tr>
+    <tr><td class="mono">GET</td><td class="mono">/yuv/.well-known/datavision-ed25519.pem</td><td><span class="tag t-out">retorno</span></td><td>chave pública</td></tr>
+  </table></div>
+
+  <h3>alarmTypeId → detecção (configurável por grupo)</h3>
+  <p class="sub">Cada detecção observa um conjunto de <code>alarmTypeId</code> da YUV. Abaixo, os defaults;
+  ajuste por grupo de IMEIs no portal. Lista canônica dos IDs: <code>docs/yuv/referências</code>.</p>
+  <div class="tbl-scroll"><table>
+    <tr><th>Detecção</th><th>Método 1ª linha</th><th>alarmTypeId (default)</th></tr>
+    <tr><td>Capacete</td><td class="mono">yolo</td><td class="mono">25, 4, 5</td></tr>
+    <tr><td>Óculos</td><td class="mono">vlm</td><td class="mono">25, 4, 5</td></tr>
+    <tr><td>Cinto</td><td class="mono">vlm</td><td class="mono">37, 46, 25, 4, 5</td></tr>
+    <tr><td>Celular</td><td class="mono">yolo</td><td class="mono">13, 10, 11, 25</td></tr>
+    <tr><td>Sonolência</td><td class="mono">facial</td><td class="mono">35, 8, 20, 9, 25</td></tr>
+    <tr><td>Distração</td><td class="mono">facial</td><td class="mono">10, 11, 25</td></tr>
+    <tr><td>Passageiro</td><td class="mono">yolo</td><td class="mono">25, 4, 5, 34</td></tr>
+  </table></div>
+
+  <h3>Variáveis de ambiente (servidor)</h3>
+  <div class="tbl-scroll"><table>
+    <tr><th>Variável</th><th>Default</th><th>Para quê</th></tr>
+    <tr><td class="mono">DV_BASE_PUBLICA</td><td class="mono">http://localhost:8000</td><td>base das URLs de amostra/retorno</td></tr>
+    <tr><td class="mono">DV_MASTER_KEY</td><td class="mono">— (cofre)</td><td>cifra segredos em repouso</td></tr>
+    <tr><td class="mono">DV_WEBHOOK_EXIGE_ASSINATURA</td><td class="mono">false</td><td>torna o HMAC de entrada obrigatório</td></tr>
+    <tr><td class="mono">DV_WEBHOOK_SIG_TOLERANCIA_SEG</td><td class="mono">300</td><td>janela anti-replay</td></tr>
+    <tr><td class="mono">DV_RESULTADO_CALLBACK_MAX_TENTATIVAS</td><td class="mono">6</td><td>tentativas do retorno</td></tr>
+    <tr><td class="mono">DV_AMOSTRA_TTL_SEG</td><td class="mono">604800</td><td>validade da amostra_url</td></tr>
+  </table></div>
+</section>
+</div>
+
+<footer class="wrap">
+  DataVision · Guia de conexão v1.0 — este documento também está em <b>http://docs.localhost:8000</b> e em
+  <b>/guia-integracao</b>. Segredos e chaves privadas nunca aparecem aqui.
+</footer>
+</div>
+
+<script>
+const tabs=document.querySelectorAll('.tab'),panes=document.querySelectorAll('.pane');
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('on'));panes.forEach(p=>p.classList.remove('on'));
+  t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+</script>
+</body>
+</html>

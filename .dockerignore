@@ -1,0 +1,17 @@
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+.git
+.gitignore
+data/
+backend/data/
+frontend/node_modules
+frontend/dist
+*.md
+docs/
+datavision-blueprint.html
+.env
+.env.*
+**/.env
+!.env.example

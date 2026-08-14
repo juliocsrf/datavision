@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVision — Orçamento de máquinas &amp; Deploy OCI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F7; --card:#FFFFFF; --line:#E4E4E7; --line-2:#C6CED6;
+  --ink:#12171B; --ink-2:#44525E; --ink-3:#5C6773;
+  --accent:#0F7E93; --accent-2:#0B5C6E; --accent-tint:#E3F3F7;
+  --danger:#B42318; --success:#067647; --warning:#B54708;
+  --sidebar:#FAFAFA;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Sora',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+code,.mono{font-family:var(--mono);font-size:.9em}
+a{color:var(--accent-2);text-decoration:none;border-bottom:1px solid var(--accent-tint)}
+/* topo */
+.master{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.master::before{content:'';display:block;height:3px;background:linear-gradient(90deg,#312E81,#0F7E93,#4FD4E8)}
+.master-in{max-width:1000px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lock{display:flex;align-items:center;gap:11px}
+.mark{flex:0 0 auto;color:var(--ink)}
+.word{display:flex;flex-direction:column;font-weight:600;font-size:12px;letter-spacing:-.02em;line-height:1;text-transform:uppercase}
+.word .a{color:var(--ink)} .word .b{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{font:600 13.5px var(--sans);color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.12s}
+.tab:hover{background:var(--accent-tint);color:var(--accent-2)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* header */
+header{padding:40px 0 8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+h1{font-size:34px;font-weight:600;letter-spacing:-.02em}
+.lede{color:var(--ink-2);font-weight:300;max-width:680px;margin-top:12px;font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.meta span{font-family:var(--mono);font-size:11.5px;background:var(--sidebar);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink-3)}
+.meta span b{color:var(--ink);font-weight:500}
+/* panes */
+.pane{display:none;padding:8px 0 60px}
+.pane.on{display:block}
+section{padding:28px 0 0}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);margin-bottom:6px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+h3{font-size:17px;font-weight:600;margin:20px 0 8px}
+.sub{color:var(--ink-2);font-weight:300;font-size:14.5px;margin-bottom:16px;max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(18,23,27,.04)}
+.card h3{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.two{grid-template-columns:1fr}}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:11px 14px;background:var(--sidebar);border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.total td{background:var(--accent-tint);font-weight:600}
+tr.total td.n{color:var(--accent-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 7px}
+.t-free{background:#E6F4EC;color:var(--success)}
+.t-ext{background:#FBF0DF;color:var(--warning)}
+.t-core{background:var(--accent-tint);color:var(--accent-2)}
+ul.clean{list-style:none;margin:4px 0}
+ul.clean li{padding:5px 0 5px 22px;position:relative;font-size:14px}
+ul.clean li::before{content:'▸';position:absolute;left:2px;color:var(--accent);font-family:var(--mono)}
+ol.steps{list-style:none;counter-reset:s;margin:6px 0}
+ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-family:var(--mono);font-size:13px;display:flex;align-items:center;justify-content:center}
+ol.steps b{font-weight:600}
+.pill{font-family:var(--mono);font-size:11px;background:var(--sidebar);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink-2)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:6px 0 4px}
+.big .b{border-top:2px solid var(--line);padding-top:12px}
+.big .b.hl{border-top-color:var(--accent)}
+.big .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.big .v{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.big .d{font-size:12px;color:var(--ink-3);margin-top:2px}
+.note{border-left:3px solid var(--accent);background:var(--card);border:1px solid var(--line);border-left-width:3px;border-radius:10px;padding:14px 16px;font-size:14px;margin:12px 0}
+.env{font-family:var(--mono);font-size:12.5px;background:#0E1114;color:#C7CBE8;border-radius:10px;padding:14px 16px;line-height:1.7;overflow-x:auto;white-space:pre;margin:8px 0}
+.env b{color:#8AE6F2;font-weight:500}
+.diagram{font-family:var(--mono);font-size:12px;background:var(--sidebar);border:1px solid var(--line);border-radius:10px;padding:16px;line-height:1.7;overflow-x:auto;white-space:pre;color:var(--ink-2)}
+footer{padding:28px 0 50px;color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--line);margin-top:20px}
+@media print{.master{position:static}.pane{display:block!important}.tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="master">
+  <div class="master-in">
+    <div class="lock">
+      <svg class="mark" viewBox="0 0 82 82" width="26" height="26" aria-hidden="true">
+        <rect x="2" y="2" width="58" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="4" opacity="0.32"/>
+        <rect x="14" y="14" width="58" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="4" opacity="0.62"/>
+        <rect x="22" y="22" width="58" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="4"/>
+      </svg>
+      <span class="word"><span class="a">DATA</span><span class="b">VISION</span></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-pane="orc">Orçamento de máquinas</button>
+      <button class="tab" data-pane="dep">Deploy (devops)</button>
+      <button class="tab" data-pane="chk">Go-live</button>
+    </nav>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Infraestrutura · Oracle Cloud (OCI) · São Paulo</div>
+    <h1>Orçamento de máquinas &amp; guia de deploy</h1>
+    <p class="lede">Dimensionamento e custo das máquinas para processar o vídeo da frota, e o passo a passo para o time de devops subir o sistema em produção na OCI.</p>
+    <div class="meta">
+      <span>Frota <b>15.000 veículos</b></span>
+      <span>Volume <b>80 alertas/veíc./dia · 1,2 M/dia</b></span>
+      <span>Região <b>sa-saopaulo-1</b></span>
+      <span>GPU <b>não necessária</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ORÇAMENTO ============ -->
+<div class="pane on" id="pane-orc">
+<div class="wrap">
+  <section>
+    <div class="kicker">Premissas</div>
+    <h2>Como o volume vira carga de máquina</h2>
+    <div class="big">
+      <div class="b"><div class="k">Alertas/dia</div><div class="v">1,2 M</div><div class="d">15.000 × 80</div></div>
+      <div class="b"><div class="k">Casos após dedupe</div><div class="v">~840 mil</div><div class="d">−30% (US-05)</div></div>
+      <div class="b"><div class="k">Pré-filtro / caso</div><div class="v">~3 s</div><div class="d">CPU (1 fps · YOLO+MediaPipe)</div></div>
+      <div class="b hl"><div class="k">Pico de ingestão</div><div class="v">~56/s</div><div class="d">média 14/s × 4</div></div>
+    </div>
+    <div class="note"><b>Duas contas distintas.</b> A <b>inferência do pré-filtro (YOLO + MediaPipe) é gratuita</b> — roda na CPU das nossas máquinas, sem custo por chamada. Você paga só as <b>máquinas</b> (tabela abaixo). O único serviço pago por uso é o <b>VLM (Gemini)</b>, que é uma API externa — orçado à parte.</div>
+  </section>
+
+  <section>
+    <div class="kicker">Orçamento</div>
+    <h2>Máquinas OCI — mensal</h2>
+    <p class="sub">Shapes Ampere <b>A1.Flex</b> (ARM) para tudo — sem GPU. Preços aproximados em São Paulo (A1 ≈ US$ 0,01/OCPU·h; câmbio R$ 5,50). Os 4 primeiros OCPU + 24 GB são <span class="tag t-free">always free</span>.</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Função</th><th>Shape</th><th>Dimensão</th><th>Tipo</th><th class="n">R$/mês</th></tr>
+      <tr><td><b>Pré-filtro</b> YOLO + MediaPipe</td><td>VM.Standard.A1.Flex</td><td>pool 8× (4 OCPU / 24 GB) · autoscaling pela fila</td><td><span class="tag t-core">núcleo</span></td><td class="n">1.125</td></tr>
+      <tr><td>Ingestão (API do Data Push)</td><td>Container Instances / A1</td><td>2× (2 OCPU / 16 GB) · HA</td><td><span class="tag t-core">núcleo</span></td><td class="n">160</td></tr>
+      <tr><td>Correlação + mídia + orquestração VLM</td><td>A1.Flex</td><td>2× (2 OCPU / 16 GB)</td><td><span class="tag t-core">núcleo</span></td><td class="n">160</td></tr>
+      <tr><td>Portal + API do cliente</td><td>Container Instances</td><td>2× (1 OCPU / 8 GB)</td><td><span class="tag t-core">núcleo</span></td><td class="n">80</td></tr>
+      <tr><td>Banco de dados</td><td>Database with PostgreSQL</td><td>2 OCPU gerenciado + storage</td><td><span class="tag t-core">núcleo</span></td><td class="n">600</td></tr>
+      <tr><td>Object Storage (só derivados)</td><td>Object Storage</td><td>~700 GB + lifecycle 90 d</td><td><span class="tag t-core">núcleo</span></td><td class="n">120</td></tr>
+      <tr><td>Fila, Functions, Logging, Monitoring, Vault</td><td>OCI Queue / Functions / Logging</td><td>por uso</td><td><span class="tag t-core">núcleo</span></td><td class="n">300</td></tr>
+      <tr><td>NAT Gateway (egress para o VLM)</td><td>NAT Gateway</td><td>~7,5 TB/mês (&lt; 10 TB grátis)</td><td><span class="tag t-free">grátis*</span></td><td class="n">0</td></tr>
+      <tr class="total"><td>Subtotal — máquinas OCI</td><td></td><td></td><td></td><td class="n">~2.545</td></tr>
+    </table>
+    </div>
+    <p class="sub" style="margin-top:10px">*Os primeiros 10 TB/mês de egress são gratuitos na OCI; acima disso ~R$ 0,05/GB. Tráfego intra-região (workers ↔ storage) não é cobrado.</p>
+  </section>
+
+  <section>
+    <div class="kicker">Serviço externo</div>
+    <h2>VLM (Gemini) — pago por uso, decrescente</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Hoje — análise completa de todo caso</h3>
+        <p style="font-size:14px;color:var(--ink-2)">O VLM analisa cada caso para construir o dataset de destilação. ~840 mil casos/dia × ~R$ 0,002.</p>
+        <div class="big" style="margin-top:8px"><div class="b hl"><div class="k">Início</div><div class="v">~R$ 50 mil</div><div class="d">/mês · ~R$ 3,30/veíc.</div></div></div>
+      </div>
+      <div class="card">
+        <h3>Depois — só casos incertos + 2% auditoria</h3>
+        <p style="font-size:14px;color:var(--ink-2)">Conforme a destilação melhora o modelo grátis, o VLM é chamado cada vez menos.</p>
+        <div class="big" style="margin-top:8px"><div class="b hl"><div class="k">Maduro</div><div class="v">~R$ 5–15 mil</div><div class="d">/mês · ~R$ 0,30–1,00/veíc.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">Total</div>
+    <h2>Custo por veículo/mês</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Componente</th><th class="n">Mensal</th><th class="n">Por veículo</th></tr>
+      <tr><td>Máquinas OCI (fixo)</td><td class="n">~R$ 2.545</td><td class="n">~R$ 0,17</td></tr>
+      <tr><td>VLM Gemini — início</td><td class="n">~R$ 50.000</td><td class="n">~R$ 3,30</td></tr>
+      <tr><td>VLM Gemini — maduro (com destilação)</td><td class="n">~R$ 5–15 mil</td><td class="n">~R$ 0,30–1,00</td></tr>
+      <tr class="total"><td>Total no início</td><td class="n">~R$ 52,5 mil</td><td class="n">~R$ 3,50</td></tr>
+      <tr class="total"><td>Total maduro</td><td class="n">~R$ 7,5–17,5 mil</td><td class="n">~R$ 0,50–1,20</td></tr>
+    </table>
+    </div>
+    <div class="note">Preço-alvo de venda: <b>R$ 20/veículo/mês por módulo</b>. Mesmo no cenário inicial (R$ 3,50/veíc.) a margem é folgada; conforme a destilação reduz o VLM, o custo converge para <b>&lt; R$ 1,20/veículo</b>. <b>A infraestrutura de máquinas é barata e estável (~R$ 0,17/veíc.); a alavanca de margem é a destilação diminuir a dependência do VLM.</b></div>
+  </section>
+</div>
+</div>
+
+<!-- ============ DEPLOY ============ -->
+<div class="pane" id="pane-dep">
+<div class="wrap">
+  <section>
+    <div class="kicker">Para o time de devops</div>
+    <h2>Subir a DataVision na OCI</h2>
+    <p class="sub">O sistema são containers stateless + serviços gerenciados. Fluxo em um sentido: a YUV chama nosso webhook, processamos e mostramos no portal. Nada é devolvido à YUV.</p>
+    <div class="diagram">Frota → YUV Cloud ─(Data Push HTTPS)→  [API Gateway]  (sub-rede pública)
+                                            │
+                                   [Ingest API · FastAPI]  ack ≤ 3 s
+                                            │
+                                       [OCI Queue] ──DLQ
+                                            │              (sub-rede privada)
+              ┌──────────────┬─────────────┼───────────────┐
+        [Correlação+mídia] [Pré-filtro CV] [Worker análise] [Portal/API]
+                                            │  YOLO+MediaPipe   │ (VLM via NAT)
+                     [Object Storage: raw · mídia · dataset · grades]
+                                            │
+                            [Database with PostgreSQL]  ← estado/vereditos
+        Transversal: Vault (segredos) · Monitoring/Logging · Service/NAT Gateway</div>
+  </section>
+
+  <section>
+    <div class="kicker">1. Provisionar (uma vez)</div>
+    <h2>Recursos OCI</h2>
+    <ul class="clean">
+      <li><b>Compartimento</b> <code>datavision-prod</code> + política IAM dedicada.</li>
+      <li><b>VCN</b> com 2 sub-redes: <b>pública</b> (API Gateway) e <b>privada</b> (workers, pré-filtro, banco). <b>Service Gateway</b> (Object Storage sem internet) e <b>NAT Gateway</b> (egress só para a API do VLM).</li>
+      <li><b>OCI Vault</b> — segredos: chave do VLM (<code>DV_GEMINI_API_KEY</code>), credenciais do banco, chave de assinatura de URLs.</li>
+      <li><b>OCI Queue</b> — fila <code>video-analysis</code> + fila crítica separada + DLQ.</li>
+      <li><b>Database with PostgreSQL</b> — 2 OCPU; criar o schema na 1ª subida (as tabelas são criadas pelo próprio app).</li>
+      <li><b>Object Storage</b> — buckets <code>dv-raw</code>, <code>dv-midia</code>, <code>dv-dataset</code>, <code>dv-grades</code> com lifecycle 90 d.</li>
+      <li><b>Container Registry (OCIR)</b> — para as imagens <code>backend</code>, <code>yolo-service</code> e o build do portal.</li>
+      <li><b>Instance Pool A1.Flex</b> para o pré-filtro, com regra de autoscaling pela profundidade da fila.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kicker">2. Construir e publicar imagens</div>
+    <h2>Containers</h2>
+    <ol class="steps">
+      <li><b>backend</b> (FastAPI + portal) — <code>backend/</code>. Build com o Dockerfile do serviço; o build do portal (<code>cd frontend &amp;&amp; npm run build</code>) já vai versionado em <code>backend/app/static/portal/</code>. Publicar no OCIR.</li>
+      <li><b>yolo-service</b> (pré-filtro) — <code>yolo-service/Dockerfile</code> (já existe). Inclui os pesos: <code>yolo11n.pt</code> (COCO) + <code>modelos/epi.pt</code> (capacete). Publicar no OCIR.</li>
+      <li>Rodar em <b>Container Instances</b> (backend/portal) e no <b>Instance Pool A1</b> (pré-filtro). Réplicas conforme a tabela de orçamento.</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="kicker">3. Configurar</div>
+    <h2>Variáveis de ambiente</h2>
+    <div class="env"><b># backend</b>
+DV_DATA_DIR=/data                 <b># volume/persistência de derivados</b>
+DATABASE_URL=postgresql://…       <b># do Vault</b>
+DV_GEMINI_API_KEY=…               <b># do Vault (nunca em imagem)</b>
+DV_GEMINI_MODEL=gemini-flash-latest
+DV_YOLO_URL=http://yolo-service:8400
+DV_MEDIA_HOSTS=cloudfront.net,oraclecloud.com,yuv.com.br
+DV_RETER_VIDEO=alerta             <b># retém original só em confirmados/incertos</b>
+DV_FPS_AMOSTRAGEM=1               <b># 1 frame por segundo</b>
+
+<b># yolo-service (pré-filtro)</b>
+DV_YOLO_WEIGHTS=yolo11n.pt,modelos/epi.pt
+DV_FACIAL=true                    <b># MediaPipe (sonolência/distração)</b></div>
+    <div class="note">Os segredos (chave do VLM, senha do banco) vêm do <b>OCI Vault</b> em runtime — nunca embutidos na imagem nem no git. O repositório já mantém <code>.env</code> fora do versionamento.</div>
+  </section>
+
+  <section>
+    <div class="kicker">4. Onboarding com a YUV</div>
+    <h2>Apontar o Data Push</h2>
+    <ul class="clean">
+      <li>Solicitar ao <b>gestor comercial da YUV</b> o apontamento do Data Push de cada cliente para <code>https://ingest.datavision.com.br/yuv/&lt;tenant&gt;</code>.</li>
+      <li>Contrato YUV: nosso endpoint responde <b>HTTP 200 em ≤ 3 s</b> (a ingestão já faz isso). Testar com <code>GET /yuv/&lt;tenant&gt;/eco</code>.</li>
+      <li><b>Na v1 não é preciso token da API da YUV</b> — o sistema só recebe o Data Push.</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<!-- ============ GO-LIVE ============ -->
+<div class="pane" id="pane-chk">
+<div class="wrap">
+  <section>
+    <div class="kicker">Antes de abrir para a frota</div>
+    <h2>Checklist de go-live</h2>
+    <div class="card">
+      <ul class="clean">
+        <li>Compartimento, VCN (2 sub-redes), Service Gateway e NAT Gateway no ar.</li>
+        <li>Vault com a chave do VLM e credenciais do banco; nenhum segredo em imagem/git.</li>
+        <li>Fila + DLQ criadas; alarme de profundidade da fila e da DLQ configurado.</li>
+        <li>PostgreSQL acessível pela sub-rede privada; backup automático ligado.</li>
+        <li>Buckets com lifecycle 90 d e criptografia; URLs servidas sempre assinadas (nunca a URL da YUV).</li>
+        <li>Pré-filtro (yolo-service) respondendo <code>/health</code> com <code>epi_pronto:true</code> e <code>facial:true</code>.</li>
+        <li>Autoscaling do pool A1 pela profundidade da fila testado com carga.</li>
+        <li><b>Alarme de custo diário do VLM</b> configurado (obrigatório antes do go-live).</li>
+        <li>Teste de carga na ingestão: <code>scripts/loadtest.py</code> — ack p95 &lt; 3 s no pico.</li>
+        <li>Teste ponta a ponta com Data Push real de um tenant piloto.</li>
+        <li>Monitoring: profundidade de fila, taxa de erro, custo/dia, silêncio de tenant.</li>
+        <li>Retenção e DPA (LGPD) acordados com cada cliente.</li>
+      </ul>
+    </div>
+    <div class="note"><b>Estratégia de subida:</b> começar com <b>1 cliente piloto</b> (pool A1 mínimo, 2 instâncias), validar precisão e custo no dashboard de Qualidade, e só então escalar o pool e apontar os demais tenants. O pré-filtro e o VLM escalam horizontalmente pela fila — não é preciso redimensionar código, só o pool.</div>
+  </section>
+
+  <section>
+    <div class="kicker">Referências no repositório</div>
+    <h2>Onde está cada coisa</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Assunto</th><th>Arquivo</th></tr>
+      <tr><td>Arquitetura técnica completa</td><td class="mono">docs/ARCHITECTURE.md</td></tr>
+      <tr><td>Capacidade, teste de carga e custo detalhado</td><td class="mono">docs/capacity.md</td></tr>
+      <tr><td>Serviço de pré-filtro (YOLO + MediaPipe)</td><td class="mono">yolo-service/ (README + Dockerfile)</td></tr>
+      <tr><td>Backend (ingestão, pipeline, portal)</td><td class="mono">backend/ (README)</td></tr>
+      <tr><td>Teste de carga da ingestão</td><td class="mono">scripts/loadtest.py</td></tr>
+      <tr><td>Integração YUV (contrato do Data Push)</td><td class="mono">docs/yuv/README.md</td></tr>
+    </table>
+    </div>
+  </section>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">DataVision · Orçamento &amp; Deploy · agosto 2026 · Preços OCI aproximados (região sa-saopaulo-1, câmbio R$ 5,50) — validar no OCI Cost Estimator antes de contratar. Máquinas: ~R$ 2,5 mil/mês fixo. VLM: pago por uso, decrescente com a destilação.</div>
+</footer>
+
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const panes=[...document.querySelectorAll('.pane')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  const id=t.dataset.pane;
+  panes.forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));
+  tabs.forEach(x=>x.classList.toggle('on',x===t));
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+</script>
+</body>
+</html>

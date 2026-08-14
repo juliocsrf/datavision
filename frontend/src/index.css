@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design System DataVision — tema CLARO mapeado nos tokens do shadcn/ui.
+   Marca preservada: acento ciano na variante de fundo claro (#0F7E93 = --dv-accent-ink),
+   tipografia Sora + JetBrains Mono. Mono fica restrito a dado de máquina
+   (ID, timestamp, confiança, versão de modelo) — nunca em label de interface. */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 4%;        /* #09090b */
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 190 72% 32%;          /* #0F7E93 dv-accent-ink */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;         /* #f4f4f5 */
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;  /* #71717a */
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 4 76% 40%;        /* #B42318 */
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 90% 24%;          /* #067647 */
+    --success-foreground: 0 0% 100%;
+    --warning: 27 91% 37%;           /* #B54708 */
+    --warning-foreground: 0 0% 100%;
+    --border: 240 6% 90%;            /* #e4e4e7 */
+    --input: 240 6% 90%;
+    --ring: 190 72% 32%;
+    --radius: 0.625rem;
+
+    /* superfícies auxiliares do shell */
+    --sidebar: 0 0% 98%;             /* #fafafa */
+    --surface-subtle: 0 0% 98%;      /* cabeçalho de tabela, rodapé de card */
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: hsl(var(--primary) / 0.18); }
+  /* hierarquia: 30px título de tela · 18px seção · 15px título de card */
+  h1 { @apply text-3xl font-semibold tracking-tight; text-wrap: balance; }
+  h2 { @apply text-lg font-semibold tracking-tight; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: hsl(240 5% 84%); border-radius: 8px; border: 3px solid hsl(var(--background)); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

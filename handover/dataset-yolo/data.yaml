@@ -1,0 +1,5 @@
+path: /Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/yolo
+train: images
+val: images
+nc: 8
+names: ['capacete', 'oculos', 'cinto', 'celular', 'passageiro', 'fumar', 'fone', 'comer_beber']

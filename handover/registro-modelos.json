@@ -1,0 +1,1088 @@
+[
+  {
+    "key": "prompt-epi",
+    "versao": "v1",
+    "tenant_id": null,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "producao",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto"
+    ],
+    "notas": "Primeiro modelo do catálogo: detecção de EPI via VLM (grade de keyframes → JSON por item). Requer ANTHROPIC_API_KEY.",
+    "metricas": {},
+    "criado_em": "2026-08-11T20:10:50.351672"
+  },
+  {
+    "key": "simulado-epi",
+    "versao": "v1",
+    "tenant_id": null,
+    "tipo": "simulado",
+    "etapa": "vlm",
+    "status": "producao",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto"
+    ],
+    "notas": "Fallback determinístico para desenvolvimento — usado automaticamente quando não há ANTHROPIC_API_KEY. Respeita as dicas de cenário do simulador YUV.",
+    "metricas": {},
+    "criado_em": "2026-08-11T20:10:50.351678"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v1",
+    "tenant_id": null,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "producao",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto"
+    ],
+    "notas": "YOLO próprio em nuvem (yolo-service/, apontado por DV_YOLO_URL): analisa frame a frame e decide os óbvios; o que ficar abaixo da faixa escala ao VLM. Ativa automaticamente quando o serviço responde /health com pesos EPI carregados (DV_YOLO_WEIGHTS).",
+    "metricas": {
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-11T20:10:50.351679"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v1",
+    "tenant_id": null,
+    "tipo": "cv",
+    "etapa": "facial",
+    "status": "producao",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Pré-filtro facial (MediaPipe): limiares de EAR/PERCLOS/bocejo (sonolência) e de yaw/pitch (distração). Recalibrável pelos rótulos do VLM (destilação) via scripts/retreinar_facial.py — nova versão nasce em shadow; promoção é manual. Pode ser vinculado a um grupo de IMEIs (projeto especial).",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.18,
+        "ear_caindo": 0.24,
+        "microssono_frames": 3,
+        "perclos": 0.4,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 3,
+        "distracao_frac": 0.5
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-11T20:10:50.428706"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v1",
+    "tenant_id": 1,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto"
+    ],
+    "notas": "Métricas de destilação desta empresa (derivada do template global).",
+    "metricas": {
+      "execucoes": 0,
+      "concordancia": {
+        "distracao": {
+          "concorda": 16,
+          "diverge": 1
+        },
+        "sonolencia": {
+          "concorda": 7,
+          "diverge": 0
+        },
+        "passageiro": {
+          "concorda": 13,
+          "diverge": 0
+        },
+        "capacete": {
+          "concorda": 4,
+          "diverge": 2
+        }
+      },
+      "exemplos_treino": {
+        "capacete": 23,
+        "oculos": 29,
+        "cinto": 28,
+        "celular": 40,
+        "passageiro": 17,
+        "fumar": 40,
+        "camera_obstruida": 42,
+        "fone": 39,
+        "comer_beber": 39,
+        "motorista_ausente": 39,
+        "maos_fora_volante": 34
+      },
+      "distilacao_exemplos": 408
+    },
+    "criado_em": "2026-08-11T20:11:43.583323"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v2",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "shadow",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 13 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 13,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T20:44:28.108299"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v3",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 26 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 26,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T22:44:30.090197"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v4",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 26 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 26,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T22:45:12.173497"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v5",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "shadow",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 28 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 28,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T23:06:59.312057"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v2",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "shadow",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 18, 'min': 15, 'concordancia_atual': 0.056, 'concordancia_sugerida': 0.167, 'params_sugeridos': {'ear_fechado': 0.21, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.3, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'previa_dados_insuficientes', 'n': 9, 'min': 15, 'concordancia_atual': 0.0, 'concordancia_sugerida': 0.0, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': False}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.21,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.3,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 3,
+        "distracao_frac": 0.5
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-11T23:14:13.172006"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v6",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 28 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 28,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T23:14:13.214796"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v7",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 28 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 28,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T23:16:39.899547"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v3",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "arquivada",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 23, 'min': 15, 'concordancia_atual': 0.087, 'concordancia_sugerida': 0.174, 'params_sugeridos': {'ear_fechado': 0.21, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.3, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 15, 'min': 15, 'concordancia_atual': 0.067, 'concordancia_sugerida': 0.133, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.21,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.3,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-11T23:19:28.483192"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v2-auto",
+    "tenant_id": 1,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "shadow",
+    "deteccoes": [
+      "cinto",
+      "oculos",
+      "passageiro"
+    ],
+    "notas": "Fine-tune automático: 25 caixa(s) rotulada(s) pelo VLM ({'cinto': 21, 'oculos': 3, 'passageiro': 1}). Sem split de validação — validar em shadow antes de promover. Ativar: DV_YOLO_WEIGHTS incluir /Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+    "metricas": {
+      "rotulos": 25,
+      "por_classe": {
+        "cinto": 21,
+        "oculos": 3,
+        "passageiro": 1
+      },
+      "weights": "/Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+      "epochs": 40,
+      "execucoes": 0,
+      "concordancia": {
+        "passageiro": {
+          "concorda": 1,
+          "diverge": 0
+        },
+        "capacete": {
+          "concorda": 2,
+          "diverge": 1
+        },
+        "distracao": {
+          "concorda": 3,
+          "diverge": 0
+        },
+        "sonolencia": {
+          "concorda": 2,
+          "diverge": 0
+        }
+      },
+      "exemplos_treino": {
+        "capacete": 3,
+        "oculos": 5,
+        "cinto": 5,
+        "celular": 5,
+        "fumar": 5,
+        "camera_obstruida": 5,
+        "fone": 5,
+        "comer_beber": 5,
+        "maos_fora_volante": 5,
+        "motorista_ausente": 5,
+        "passageiro": 4
+      },
+      "distilacao_exemplos": 57
+    },
+    "criado_em": "2026-08-11T23:20:23.237718"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v3-auto",
+    "tenant_id": 1,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "arquivada",
+    "deteccoes": [
+      "cinto",
+      "oculos",
+      "passageiro"
+    ],
+    "notas": "Fine-tune automático: 29 caixa(s) rotulada(s) pelo VLM ({'cinto': 25, 'oculos': 3, 'passageiro': 1}). Sem split de validação — validar em shadow antes de promover. Ativar: DV_YOLO_WEIGHTS incluir /Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+    "metricas": {
+      "rotulos": 29,
+      "por_classe": {
+        "cinto": 25,
+        "oculos": 3,
+        "passageiro": 1
+      },
+      "weights": "/Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+      "epochs": 40,
+      "execucoes": 0,
+      "concordancia": {
+        "capacete": {
+          "concorda": 10,
+          "diverge": 11
+        },
+        "sonolencia": {
+          "concorda": 24,
+          "diverge": 10
+        },
+        "distracao": {
+          "concorda": 33,
+          "diverge": 5
+        },
+        "passageiro": {
+          "concorda": 44,
+          "diverge": 1
+        }
+      },
+      "exemplos_treino": {
+        "oculos": 90,
+        "cinto": 79,
+        "celular": 94,
+        "passageiro": 50,
+        "fumar": 92,
+        "camera_obstruida": 97,
+        "fone": 90,
+        "comer_beber": 94,
+        "maos_fora_volante": 83,
+        "motorista_ausente": 94,
+        "capacete": 80
+      },
+      "distilacao_exemplos": 1066
+    },
+    "criado_em": "2026-08-11T23:23:27.673205"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v4",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "arquivada",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 47, 'min': 15, 'concordancia_atual': 0.064, 'concordancia_sugerida': 0.106, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.3, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 31, 'min': 15, 'concordancia_atual': 0.032, 'concordancia_sugerida': 0.065, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.18,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.3,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-11T23:50:10.818267"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v8",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "arquivada",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 34 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 34,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-11T23:50:10.924903"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v5",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "shadow",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 62, 'min': 15, 'concordancia_atual': 0.081, 'concordancia_sugerida': 0.113, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.3, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 47, 'min': 15, 'concordancia_atual': 0.021, 'concordancia_sugerida': 0.043, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.18,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.3,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-12T00:12:07.329526"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v6",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "arquivada",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 62, 'min': 15, 'concordancia_atual': 0.081, 'concordancia_sugerida': 0.113, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.3, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 47, 'min': 15, 'concordancia_atual': 0.021, 'concordancia_sugerida': 0.043, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.18,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.3,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-12T00:12:10.120097"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v7",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "producao",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 80, 'min': 15, 'concordancia_atual': 0.125, 'concordancia_sugerida': 0.138, 'params_sugeridos': {'ear_fechado': 0.15, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 65, 'min': 15, 'concordancia_atual': 0.092, 'concordancia_sugerida': 0.108, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.15,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.4,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-12T00:22:40.100205"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v9",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "producao",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 54 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 54,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-12T00:22:40.231745"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v4-auto",
+    "tenant_id": 1,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "producao",
+    "deteccoes": [
+      "celular",
+      "cinto",
+      "fumar",
+      "oculos",
+      "passageiro"
+    ],
+    "notas": "Fine-tune automático: 97 caixa(s) rotulada(s) pelo VLM ({'cinto': 80, 'oculos': 7, 'passageiro': 5, 'fumar': 1, 'celular': 4}). Sem split de validação — validar em shadow antes de promover. Ativar: DV_YOLO_WEIGHTS incluir /Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+    "metricas": {
+      "rotulos": 97,
+      "por_classe": {
+        "cinto": 80,
+        "oculos": 7,
+        "passageiro": 5,
+        "fumar": 1,
+        "celular": 4
+      },
+      "weights": "/Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+      "epochs": 40,
+      "execucoes": 0,
+      "concordancia": {
+        "passageiro": {
+          "concorda": 1,
+          "diverge": 0
+        }
+      },
+      "exemplos_treino": {
+        "capacete": 3,
+        "oculos": 3,
+        "cinto": 3,
+        "celular": 3,
+        "fumar": 3,
+        "camera_obstruida": 3,
+        "fone": 3,
+        "comer_beber": 3,
+        "maos_fora_volante": 3,
+        "motorista_ausente": 3,
+        "passageiro": 2
+      },
+      "distilacao_exemplos": 38
+    },
+    "criado_em": "2026-08-12T00:46:12.064149"
+  },
+  {
+    "key": "facial-epi",
+    "versao": "v8",
+    "tenant_id": 1,
+    "tipo": "facial",
+    "etapa": "facial",
+    "status": "shadow",
+    "deteccoes": [
+      "sonolencia",
+      "distracao"
+    ],
+    "notas": "Limiares recalibrados dos rótulos do VLM (destilação). {'sonolencia': {'status': 'ok', 'n': 98, 'min': 15, 'concordancia_atual': 0.112, 'concordancia_sugerida': 0.122, 'params_sugeridos': {'ear_fechado': 0.15, 'ear_caindo': 0.24, 'microssono_frames': 2, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 3, 'distracao_frac': 0.5}, 'aplicado': True}, 'distracao': {'status': 'ok', 'n': 81, 'min': 15, 'concordancia_atual': 0.074, 'concordancia_sugerida': 0.086, 'params_sugeridos': {'ear_fechado': 0.18, 'ear_caindo': 0.24, 'microssono_frames': 3, 'perclos': 0.4, 'min_fechados': 2, 'mar_bocejo': 0.6, 'yaw': 30.0, 'pitch': 22.0, 'distracao_frames': 4, 'distracao_frac': 0.4}, 'aplicado': True}}",
+    "metricas": {
+      "params": {
+        "ear_fechado": 0.15,
+        "ear_caindo": 0.24,
+        "microssono_frames": 2,
+        "perclos": 0.4,
+        "min_fechados": 2,
+        "mar_bocejo": 0.6,
+        "yaw": 30.0,
+        "pitch": 22.0,
+        "distracao_frames": 4,
+        "distracao_frac": 0.4
+      },
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-12T00:56:41.878254"
+  },
+  {
+    "key": "prompt-epi",
+    "versao": "v10",
+    "tenant_id": 1,
+    "tipo": "vlm_prompt",
+    "etapa": "vlm",
+    "status": "shadow",
+    "deteccoes": [
+      "capacete",
+      "oculos",
+      "cinto",
+      "celular",
+      "sonolencia",
+      "distracao",
+      "passageiro",
+      "fumar",
+      "camera_obstruida",
+      "fone",
+      "comer_beber",
+      "maos_fora_volante",
+      "motorista_ausente"
+    ],
+    "notas": "Gerada pelo ciclo de aprendizado contínuo a partir de 55 rótulo(s) de revisão humana (6 exemplo(s) calibrador(es) de erros corrigidos embutidos no prompt). Em shadow — promover pelo catálogo após validação.",
+    "metricas": {
+      "rotulos_usados": 55,
+      "exemplos_calibradores": 6,
+      "execucoes": 0,
+      "few_shot": [
+        {
+          "deteccao": "capacete",
+          "veredito_correto": "infracao",
+          "descricao": "YOLO detectou motorista sem capacete (conf 0.69)"
+        },
+        {
+          "deteccao": "oculos",
+          "veredito_correto": "infracao",
+          "descricao": "Motorista sem óculos de segurança sobre os olhos."
+        },
+        {
+          "deteccao": "cinto",
+          "veredito_correto": "conforme",
+          "descricao": "Cinto de segurança afivelado e visível cruzando o tórax."
+        },
+        {
+          "deteccao": "celular",
+          "veredito_correto": "conforme",
+          "descricao": "Nenhum celular sendo manuseado."
+        },
+        {
+          "deteccao": "sonolencia",
+          "veredito_correto": "infracao",
+          "descricao": "MediaPipe: olhos fechados por ~4 s seguidos — microssono (não é piscada)"
+        },
+        {
+          "deteccao": "distracao",
+          "veredito_correto": "conforme",
+          "descricao": "MediaPipe: motorista olhando para a via ao longo do clipe"
+        }
+      ]
+    },
+    "criado_em": "2026-08-12T00:56:41.998254"
+  },
+  {
+    "key": "yolo-epi",
+    "versao": "v5-auto",
+    "tenant_id": 1,
+    "tipo": "cv",
+    "etapa": "pre_filtro",
+    "status": "shadow",
+    "deteccoes": [
+      "celular",
+      "cinto",
+      "fumar",
+      "oculos",
+      "passageiro"
+    ],
+    "notas": "Fine-tune automático: 113 caixa(s) rotulada(s) pelo VLM ({'cinto': 91, 'oculos': 7, 'passageiro': 7, 'fumar': 2, 'celular': 6}). Sem split de validação — validar em shadow antes de promover. Ativar: DV_YOLO_WEIGHTS incluir /Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+    "metricas": {
+      "rotulos": 113,
+      "por_classe": {
+        "cinto": 91,
+        "oculos": 7,
+        "passageiro": 7,
+        "fumar": 2,
+        "celular": 6
+      },
+      "weights": "/Users/joaomarcosdossantosgomes/DataVision/data/dataset/tenant_1/treino_yolo/weights/best.pt",
+      "epochs": 40,
+      "execucoes": 0
+    },
+    "criado_em": "2026-08-12T01:07:12.692573"
+  }
+]

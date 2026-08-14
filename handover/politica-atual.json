@@ -1,0 +1,793 @@
+{
+  "versao": 23,
+  "config": {
+    "grupos": [
+      {
+        "nome": "Padrão (todos os veículos)",
+        "default": true,
+        "imeis": [
+          "860112070444957",
+          "860112070384344",
+          "860112070438652"
+        ],
+        "deteccoes": {
+          "cinto": {
+            "ativa": true,
+            "gatilhos": [
+              37,
+              46,
+              25,
+              4,
+              5
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.88,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "celular": {
+            "ativa": true,
+            "gatilhos": [
+              13,
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "sonolencia": {
+            "ativa": true,
+            "gatilhos": [
+              35,
+              8,
+              20,
+              9,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "distracao": {
+            "ativa": true,
+            "gatilhos": [
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "passageiro": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              4,
+              5,
+              34
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.8,
+              "rejeita": 0.8
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "fumar": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "camera_obstruida": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.8,
+              "rejeita": 0.8
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "maos_fora_volante": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "motorista_ausente": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "comer_beber": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          }
+        },
+        "canais": {
+          "860112070444957": [
+            2
+          ],
+          "860112070384344": [
+            2
+          ],
+          "860112070438652": [
+            2
+          ]
+        },
+        "alarmes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          42,
+          44,
+          47,
+          49,
+          54,
+          1,
+          46,
+          48
+        ]
+      },
+      {
+        "nome": "Motofrete",
+        "default": false,
+        "imeis": [
+          "555000111222333"
+        ],
+        "deteccoes": {
+          "capacete": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              4,
+              5
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "celular": {
+            "ativa": true,
+            "gatilhos": [
+              13,
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "sonolencia": {
+            "ativa": true,
+            "gatilhos": [
+              35,
+              8,
+              20,
+              9,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "distracao": {
+            "ativa": true,
+            "gatilhos": [
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          }
+        },
+        "canais": {
+          "555000111222333": [
+            1,
+            3
+          ]
+        },
+        "alarmes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          42,
+          44,
+          47,
+          49,
+          54
+        ]
+      },
+      {
+        "nome": "Carga / rodoviário",
+        "default": false,
+        "imeis": [],
+        "deteccoes": {
+          "cinto": {
+            "ativa": true,
+            "gatilhos": [
+              37,
+              46,
+              25,
+              4,
+              5
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.88,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "sonolencia": {
+            "ativa": true,
+            "gatilhos": [
+              35,
+              8,
+              20,
+              9,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "distracao": {
+            "ativa": true,
+            "gatilhos": [
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "celular": {
+            "ativa": true,
+            "gatilhos": [
+              13,
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "passageiro": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              4,
+              5,
+              34
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.8,
+              "rejeita": 0.8
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          }
+        },
+        "alarmes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          42,
+          44,
+          47,
+          49,
+          54
+        ]
+      },
+      {
+        "nome": "DMS ampliado (comportamento do motorista)",
+        "default": false,
+        "imeis": [],
+        "deteccoes": {
+          "celular": {
+            "ativa": true,
+            "gatilhos": [
+              13,
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "sonolencia": {
+            "ativa": true,
+            "gatilhos": [
+              35,
+              8,
+              20,
+              9,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "distracao": {
+            "ativa": true,
+            "gatilhos": [
+              10,
+              11,
+              25
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "passageiro": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              4,
+              5,
+              34
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.8,
+              "rejeita": 0.8
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "fumar": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "camera_obstruida": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.8,
+              "rejeita": 0.8
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          },
+          "fone": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "comer_beber": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "maos_fora_volante": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 9,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "resumo_diario",
+            "janela_dedupe_min": 10,
+            "trilho": "batch"
+          },
+          "motorista_ausente": {
+            "ativa": true,
+            "gatilhos": [
+              25,
+              10,
+              11,
+              13
+            ],
+            "amostragem": {
+              "modo": "todos"
+            },
+            "frames": 4,
+            "faixas": {
+              "confirma": 0.85,
+              "rejeita": 0.85
+            },
+            "notificacao": "email_imediato",
+            "janela_dedupe_min": 10,
+            "trilho": "critico"
+          }
+        },
+        "alarmes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          42,
+          44,
+          47,
+          49,
+          54
+        ]
+      }
+    ],
+    "teto_custo_mes_brl": 3000.0,
+    "vlm_audita_yolo": true,
+    "somente_imeis_cadastrados": false
+  }
+}

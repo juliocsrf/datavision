@@ -1,0 +1,44 @@
+# DataVision — subir para TESTAR (zero configuração; ex.: no seu Mac).
+#
+#   docker compose -f docker-compose.dev.yml up -d --build
+#   → http://localhost:8300/portal  (login: demo@datavision.local / datavision-demo)
+#
+# Tudo embutido (segredos de DEV): NÃO usar em produção — para produção use o
+# docker-compose.yml + .env (ver docs/DEPLOY.md).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: datavision
+      POSTGRES_PASSWORD: teste
+      POSTGRES_DB: datavision
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datavision"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      DV_DATABASE_URL: postgresql+psycopg://datavision:teste@db:5432/datavision
+      DV_DATA_DIR: /data
+      DV_DEV_MODE: "true"          # simulador (mídia file://) habilitado
+      DV_SEED_DEMO: "true"         # cria o tenant demo p/ login imediato
+      DV_AUTH_SECRET: "segredo-de-dev-nao-usar-em-producao"
+      DV_AUTOMACAO_PERMITIR_HOST_PRIVADO: "true"   # n8n/webhook local no teste
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8300:8300"
+    volumes:
+      - dvdata_dev:/data
+    restart: unless-stopped
+
+volumes:
+  pgdata_dev: {}
+  dvdata_dev: {}

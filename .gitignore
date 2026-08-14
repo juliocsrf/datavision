@@ -1,0 +1,37 @@
+# --- Segredos (NUNCA versionar) ---
+.env
+backend/.env
+**/.env
+*.key
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+yolo-service/.venv/
+.pytest_cache/
+
+# --- Node / frontend ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# --- Dados locais (mídia, banco, dataset, grades) ---
+data/
+
+# --- Modelos treinados (pesos) ---
+yolo-service/modelos/
+*.pt
+*.onnx
+
+# O build do portal (backend/app/static/portal/) É versionado, para o sistema
+# rodar logo após o clone sem precisar buildar o frontend. Regenere com:
+#   cd frontend && npm install && npm run build
+
+# --- SO / editor ---
+.DS_Store
+*.swp
+.idea/
+.vscode/
